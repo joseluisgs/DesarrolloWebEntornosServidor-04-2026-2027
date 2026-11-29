@@ -1,0 +1,89 @@
+﻿# Desarrollo Web en Entorno Servidor - 04 - Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
+
+UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET. 2DAW. Curso 2026-2027
+
+![imagen](https://github.com/joseluisgs/DesarrolloWebEntornosServidor-00-2023-2024/raw/master/images/servicios.png)
+
+
+## Contenido
+
+0.  [Guía de supervivencia: comandos .NET CLI](00-comandos.md)
+
+
+## Proyecto integrador
+Los proyectos realizados en clase:
+- [Cliente web de la Tienda](https://github.com/joseluisgs/TiendaDawApi-NetCore/tree/main/TiendaApi.Clients/ClientBlazor)
+- [AulaChat](https://github.com/joseluisgs/AulaChatNet)
+
+## Contenido en YouTube
+- [Resumen]()
+- [Lista de reproducción](https://www.youtube.com/playlist?list=PLLiuVpAc3Gv4)
+
+## Resultados de Aprendizaje y Criterios de Evaluación
+
+- RA6: Genera páginas web dinámicas analizando y utilizando tecnologías y frameworks del servidor web que añadan código al lenguaje de marcas.
+
+    - CCEE:
+        - a) Se han identificado las diferencias entre la ejecución de código en el servidor y en el cliente web.
+        - b) Se han reconocido las ventajas de unir ambas tecnologías en el proceso de desarrollo de programas.
+        - c) Se han identificado las tecnologías y frameworks relacionadas con la generación por parte del servidor de páginas web con código embebido.
+        - d) Se han utilizado estas tecnologías y frameworks para generar páginas web que incluyan interacción con el usuario.
+        - e) Se han utilizado estas tecnologías y frameworks para generar páginas web que incluyan verificación de formularios.
+        - f) Se han utilizado estas tecnologías y frameworks para generar páginas web que incluyan modificación dinámica de su contenido y su estructura.
+        - g) Se han aplicado estas tecnologías y frameworks en la programación de aplicaciones web.
+
+- RA9: Desarrolla aplicaciones web híbridas analizando y reutilizando código y servicios de terceros.
+
+    - CCEE:
+        - c) Se ha diseñado y programado una aplicación híbrida que recupere y procese información de repositorios existentes.
+        - d) Se han creado repositorios específicos de información a partir de la información almacenada en repositorios existentes.
+        - f) Se han programado servicios y aplicaciones web híbridas que combinen funcionalidades y código proporcionado por terceros.
+        - h) Se han probado, depurado y documentado las aplicaciones generadas.
+
+
+## Autor
+
+Codificado con :sparkling_heart: por [José Luis González Sánchez](https://joseluisgs.dev)
+
+[![Twitter](https://img.shields.io/twitter/follow/JoseLuisGS_?style=social)](https://x.com/JoseLuisGSDev)
+[![GitHub](https://img.shields.io/github/followers/joseluisgs?style=social)](https://github.com/joseluisgs)
+[![GitHub](https://img.shields.io/github/stars/joseluisgs?style=social)](https://github.com/joseluisgs)
+
+### Contacto
+
+<p>
+  Cualquier cosa que necesites házmelo saber por si puedo ayudarte 💬.
+</p>
+<p>
+    <a href="https://joseluisgs.dev/" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/favicon.png" height="32">
+    </a>&nbsp;
+    <a href="https://github.com/joseluisgs" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/github.svg" height="32">
+    </a>&nbsp;
+    <a href="https://www.linkedin.com/in/JoseLuisGSDev" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/linkedin.png" height="32">
+    </a>&nbsp;
+    <a href="https://www.youtube.com/@joseluisgs" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/youtube.png" height="32">
+    </a>&nbsp;
+    <a href="https://x.com/JoseLuisGSDev" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/twitter.png" height="32">
+    </a>&nbsp;
+    <a href="https://www.instagram.com/joseluisgs.dev/" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/instagram.png" height="32">
+    </a>
+</p>
+
+## Licencia de uso
+
+Este repositorio y todo su contenido está licenciado bajo licencia **Creative Commons**, si desea saber más, vea
+la [LICENSE](https://joseluisgs.dev/docs/license/). Por favor si compartes, usas o modificas este proyecto cita a su
+autor, y usa las mismas condiciones para su uso docente, formativo o educativo y no comercial.
+
+<a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/"><img alt="Licencia de Creative Commons" style="border-width:0" src="https://i.creativecommons.org/l/by-nc-sa/4.0/88x31.png" /></a><br /><span xmlns:dct="http://purl.org/dc/terms/" property="dct:title">
+JoseLuisGS</span> by <a xmlns:cc="http://creativecommons.org/ns#" href="https://joseluisgs.dev/" property="cc:attributionName" rel="cc:attributionURL">
+José Luis González Sánchez</a> is licensed under
+<a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons
+Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional License</a>.<br />Creado a partir de la obra
+en <a xmlns:dct="http://purl.org/dc/terms/" href="https://github.com/joseluisgs" rel="dct:source">https://github.com/joseluisgs</a>.
