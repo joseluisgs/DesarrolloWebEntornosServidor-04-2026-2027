@@ -8,6 +8,7 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 ## Contenido
 
 0.  [Guía de supervivencia: comandos .NET CLI](00-comandos.md)
+1.  [Arquitectura de componentes web y redirección de ejecución](01-arquitectura-de-componentes-web-y-redireccion-de-ejecucion.md)
 
 
 ## Proyecto integrador

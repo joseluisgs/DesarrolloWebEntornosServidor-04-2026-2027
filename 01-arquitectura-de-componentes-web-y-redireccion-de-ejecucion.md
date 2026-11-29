@@ -1,0 +1,371 @@
+- [01. Arquitectura de componentes web y redirección de ejecución](#01-arquitectura-de-componentes-web-y-redirección-de-ejecución)
+  - [01.1. Del documento HTML al componente](#011-del-documento-html-al-componente)
+  - [01.2. Dónde corre el código: servidor, cliente e híbrido](#012-dónde-corre-el-código-servidor-cliente-e-híbrido)
+  - [01.3. Redirección de ejecución: quién pinta y quién ejecuta](#013-redirección-de-ejecución-quién-pinta-y-quién-ejecuta)
+  - [01.4. El ciclo de una petición de componente](#014-el-ciclo-de-una-petición-de-componente)
+  - [01.5. Criterios de elección entre arquitecturas](#015-criterios-de-elección-entre-arquitecturas)
+  - [01.6. Buenas prácticas](#016-buenas-prácticas)
+  - [01.7. Reto: arranca el cliente de Funkos y decide dónde corre](#017-reto-arranca-el-cliente-de-funkos-y-decide-dónde-corre)
+    - [01.7.1. Contexto](#0171-contexto)
+    - [01.7.2. Modelo de datos](#0172-modelo-de-datos)
+    - [01.7.3. Almacenamiento](#0173-almacenamiento)
+    - [01.7.4. Retos](#0174-retos)
+
+
+
+# 01. Arquitectura de componentes web y redirección de ejecución
+
+> 💡 **Punto de partida:** Abres Discord en el navegador, escribes un mensaje y aparece en la lista al instante, sin que la página se recargue. Detrás de ese "sin recargar" hay una decisión que alguien tomó hace años: ¿quién tiene que estar vivo para reaccionar a tu tecla, el servidor o tu navegador? Y cuando la misma aplicación se abre en una ventana de Windows, ¿sigue siendo la misma aplicación? En este punto pintas el mapa de las arquitecturas de componentes y aprendes a ver quién pinta y quién ejecuta cada cosa.
+
+En este punto aprenderás a distinguir una página que solo pinta de un componente que se entera de sus datos, a ubicar las tres casas donde puede vivir la lógica de la interfaz, a seguir el ciclo completo de una petición de componente y a elegir arquitectura con una tabla de decisión.
+
+**Objetivos de aprendizaje:**
+
+- Distinguir una página que pinta de un componente que guarda estado y reacciona
+- Explicar las tres arquitecturas y decir en cuál corre la lógica de cada una
+- Definir la redirección de ejecución y qué devuelve el servidor en cada caso
+- Seguir las cuatro fases de una petición: recibido, renderizado, enviado y vuelta a pintar
+- Elegir arquitectura para un caso concreto y justificar la elección por escrito
+
+> 📝 **Nota:** seguimos con ProductosApp, que en la unidad anterior eran páginas Razor Pages y controladores MVC. A partir de aquí su interfaz empieza a vivir en componentes.
+
+## 01.1. Del documento HTML al componente
+
+Toda la web empieza igual: el navegador pide un documento y el servidor devuelve HTML para que el navegador lo pinte. Ese documento es un muñeco de trapo: sabe lo que le han escrito y nada más. Un componente es otra cosa: es una pieza de la interfaz que además guarda sus datos y se vuelve a pintar sola cuando esos datos cambian.
+
+La diferencia se ve en cómo responde a un clic. Esta es la página de siempre: para cambiar lo que se ve, hace falta pedir la página otra vez.
+
+```html
+<!-- Página de siempre: el documento lo escribió entero el servidor -->
+<h1>Productos activos</h1>
+
+<a href="/productos?categoria=auriculares">Ver auriculares</a>
+
+<ul>
+    <li>Auriculares Pro, 79,99 EUR</li>
+    <li>Altavoz Mini, 49,99 EUR</li>
+</ul>
+```
+
+Este es el mismo trabajado como componente: la pieza conoce sus datos, decide qué enseñar y se repinta sin pedirle nada al servidor.
+
+```razor
+<!-- Pages/Productos/Lista.razor: la pieza guarda sus datos y se repinta sola -->
+<h3>Productos activos (@productos.Count)</h3>
+
+<button @onclick="Filtrar">Solo novedades</button>
+
+<ul>
+    @foreach (var p in visibles)
+    {
+        <li>@p.Nombre, @p.Precio EUR</li>
+    }
+</ul>
+
+@code {
+    private List<Producto> productos = RepositorioProductos.ObtenerTodos();
+    private List<Producto> visibles = productos;
+
+    private void Filtrar()
+    {
+        visibles = productos.Where(p => p.EsNovedad).ToList();
+        // Al terminar, el componente se vuelve a pintar solo:
+        // nadie ha pedido la página otra vez
+    }
+}
+```
+
+El componente tiene tres piezas que la página de siempre no tiene: un estado (`visibles`), un manejador (`Filtrar`) y una plantilla que se dibuja de nuevo cuando algo de eso cambia. Las tres cosas juntas son lo que este curso llama componente.
+
+| | Página de siempre | Componente |
+|---|---|---|
+| **Qué pinta** | El documento entero que manda el servidor | Una pieza con su propio estado |
+| **De dónde salen los datos** | Del servidor, en cada petición | De su estado y de quien se los pase |
+| **Qué pasa al pulsar** | Una petición nueva y otra página | Se repinta la pieza, sin petición |
+| **Quién decide el contenido** | El servidor, siempre | El componente, con su estado |
+
+![Componentes con su estado dentro del HTML del documento](./images/ms-learn-blazor-components-in-html.png)
+
+📌 **Ejemplo real:** Instagram. Cuando pulsas "Me gusta", el corazón se pinta y el contador sube sin que la página se recargue: la pieza que enseña la foto guarda el número y se vuelve a pintar sola.
+
+```mermaid
+graph TD
+    A["La página de siempre"] --> B["El servidor manda<br/>el documento entero"]
+    B --> C["El navegador lo pinta<br/>y se queda quieto"]
+    C --> D["Un clic es una petición nueva<br/>Y OTRA PÁGINA ENTERA"]
+    E["El componente"] --> F["Guarda su estado<br/>y tiene su manejador"]
+    F --> G["Se vuelve a pintar<br/>solo con su pieza"]
+    G --> H["Un clic cambia el estado<br/>SIN PEDIR LA PÁGINA"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#607D8B,color:#fff
+    style D fill:#f44336,color:#fff
+    style E fill:#9C27B0,color:#fff
+    style F fill:#FF9800,color:#fff
+    style G fill:#FF9800,color:#fff
+    style H fill:#4CAF50,color:#fff
+```
+
+> 💡 **Consejo:** un componente debería caber en una pantalla de código. Si no cabe, probablemente son dos: cada pieza con una responsabilidad es la que se repinta, se prueba y se reutiliza sola.
+
+## 01.2. Dónde corre el código: servidor, cliente e híbrido
+
+El código de tu interfaz puede vivir en tres casas distintas, y la casa decide casi todo: lo que viaja por la red, lo que cuesta y cuándo se paga.
+
+![Las cuatro arquitecturas web comparadas: tradicional, de página única, Blazor de cliente y Blazor de servidor](./images/yt-7Z96NTJKzBY-maxresdefault.jpg)
+
+> ⚠️ **Advertencia:** la diapositiva usa la nomenclatura antigua, con "Blazor de cliente" y "Blazor de servidor" como proyectos distintos. En .NET 10 los dos son modos de render de una misma aplicación; esa aclaración es justo el asunto del punto 02.
+
+| Casa | Dónde corre la lógica de la interfaz | Qué viaja por la red | Cuándo se paga el coste |
+|---|---|---|---|
+| **Servidor** | En el servidor, en una sesión viva por usuario | El HTML inicial y después trozos de interfaz | Mientras el usuario está dentro |
+| **Cliente** | En el navegador, dentro de WebAssembly | El programa entero al cargar y JSON después | Al cargar la página |
+| **Híbrido** | En el servidor o en el navegador, según el huésped | Lo que cada huésped precise | Como el huésped que se elija |
+
+```bash
+# La misma plantilla, dos de las tres casas
+dotnet new blazor -n TiendaClient -int Server       # la lógica se queda en el servidor
+dotnet new blazor -n TiendaClient -int WebAssembly  # la lógica baja al navegador
+
+# La tercera casa (escritorio) se monta con la misma biblioteca de componentes,
+# y eso es lo que se ve en el punto 15
+```
+
+```mermaid
+graph TD
+    A["La misma interfaz"] --> B["Servidor<br/>la lógica vive en el servidor"]
+    A --> C["Cliente<br/>la lógica baja al navegador"]
+    A --> D["Híbrido<br/>la misma biblioteca, varios huéspedes"]
+    B --> E["Viaja HTML inicial<br/>y trozos de interfaz"]
+    C --> F["Baja el programa<br/>y viaja JSON"]
+    D --> G["Cada huésped sirve<br/>sus ficheros y sus servicios"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#FF9800,color:#fff
+    style D fill:#9C27B0,color:#fff
+    style E fill:#2196F3,color:#fff
+    style F fill:#FF9800,color:#fff
+    style G fill:#9C27B0,color:#fff
+```
+
+📌 **Ejemplo real:** AulaChat, el chat de clase, tiene la misma biblioteca de componentes montada en una aplicación de navegador y en una ventana de Windows: dos casas, un solo código de interfaz.
+
+> 💡 **Consejo:** la casa no la elige el programador por su gusto, la elige la aplicación por sus circunstancias. Y la buena noticia es que en .NET 10 las tres pueden convivir en el mismo proyecto; preparar el terreno para eso es a lo que va el punto 02.
+
+## 01.3. Redirección de ejecución: quién pinta y quién ejecuta
+
+Redirigir la ejecución es decidir en qué lado se ejecuta la lógica de la interfaz. El servidor, al recibir la petición, tiene delante dos caminos: responder con el documento terminado, o mandar lo necesario para que la lógica siga viva en el navegador.
+
+```mermaid
+graph TD
+    A["Una petición tuya"] --> B{"¿Qué devuelve<br/>el servidor?"}
+    B -->|"HTML"| C["Documento terminado<br/>el navegador lo pinta y se olvida"]
+    B -->|"Un proceso"| D["Sesión viva<br/>la lógica sigue corriendo"]
+    C --> E["Cada interacción nueva<br/>ES OTRA PETICIÓN"]
+    D --> F["Cada interacción nueva<br/>VUELVE AL SERVIDOR SIN RECARGAR"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#9C27B0,color:#fff
+    style C fill:#2196F3,color:#fff
+    style D fill:#FF9800,color:#fff
+    style E fill:#f44336,color:#fff
+    style F fill:#4CAF50,color:#fff
+```
+
+Cuando el camino es el primero, la respuesta es un HTML que el navegador pinta y olvida:
+
+```http
+GET / HTTP/1.1
+Host: localhost:5000
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html>
+<html>
+    <head><title>ProductosApp</title></head>
+    <body>
+        <h1>Productos activos</h1>
+        <!-- el documento entero, escrito aquí -->
+    </body>
+</html>
+```
+
+Cuando el camino es el segundo, esa misma petición baja además el programa, y a partir de ahí la conversación no se corta: el navegador ejecuta y solo consulta al servidor cuando de verdad hace falta.
+
+> 💡 **Analogía:** el servidor es como el camarero de un restaurante. Puede traerte la carta impresa y marcharse (HTML), o puede quedarse a tu lado, anotar cada cambio que pides y actualizar la mesa sobre la marcha (un proceso vivo). La carta es barata y se tira; el camarero cuesta lo que dure la cena.
+
+📌 **Ejemplo real:** Gmail. Mientras escribes un correo, cada tecla puede viajar al servidor y traer de vuelta solo lo que cambia: la lógica de "lo que estás viendo" sigue viva en algún sitio, y esa es exactamente la pregunta del apartado.
+
+> ⚠️ **Advertencia:** que la lógica corra en el navegador no significa que el servidor deje de mandar: la primera página, los ficheros del programa y los datos siguen saliendo de él. Nadie "sustituye" al servidor; cambia de papel.
+
+> 💡 **Para el examen:** la redirección de ejecución es el eje que separa las tres arquitecturas: o el servidor devuelve HTML y cierra la petición, o devuelve un proceso y la conversación continúa. No hay un tercer camino.
+
+## 01.4. El ciclo de una petición de componente
+
+Cada pieza de la interfaz recorre siempre el mismo ciclo, en cuatro fases: se recibe, se renderiza, se envía y, si algo cambia, se vuelve a pintar. El dibujo de abajo es el mapa que usan los tres modos, porque los tres acaban hablando con el DOM de la misma manera.
+
+![El camino entre los componentes, Blazor y el DOM: eventos hacia arriba, árbol de render y diferencias hacia abajo](./images/ms-learn-blazor-dom-interaction.png)
+
+```mermaid
+sequenceDiagram
+    participant N as Navegador
+    participant S as Servidor
+    participant C as Componente
+
+    Note over N,C: Fase de arranque
+    N->>S: Pide la página
+    S->>C: Recibe y renderiza el componente
+    C-->>S: Devuelve el HTML con su estado
+    S-->>N: Respuesta enviada
+    Note over N,C: Fase de interacción
+    N->>S: El usuario pulsa un botón
+    S->>C: Ejecuta el manejador
+    C-->>S: Estado nuevo, se vuelve a pintar
+    S-->>N: Solo lo que ha cambiado
+```
+
+Un componente mínimo basta para ver las cuatro fases en acción:
+
+```razor
+<!-- Pages/Contador.razor -->
+<p>Pulsaciones: @total</p>
+
+<button @onclick="Sumar">Sumar</button>
+
+@code {
+    private int total;
+
+    private void Sumar() => total++;
+}
+```
+
+| Fase | Qué pasa | Quién la hace | Qué se ve |
+|---|---|---|---|
+| **1. Recibido** | Llega la petición y se localiza el componente | El servidor o el cliente, según la casa | Todavía nada |
+| **2. Renderizado** | El componente calcula su marcado con el estado actual | El componente | El HTML de la pieza |
+| **3. Enviado** | El marcado viaja al navegador | La red | La pieza en pantalla |
+| **4. Vuelta a pintar** | El manejador cambia el estado y solo se envía lo nuevo | El componente | La pieza actualizada |
+
+📌 **Ejemplo real:** Glovo. Cuando repartidor y cocina actualizan el pedido, la pantalla del seguimiento se mueve sola: cada cambio dispara el ciclo entero de una pieza concreta, sin que tú recargues nada.
+
+> 🔧 **Truco:** con **F12** en la pestaña **Network** sabes en dos segundos de qué casa hablas: si ves una conexión **WS** abierta, la lógica vive en el servidor; si ves ficheros `.dll` bajando, vive en el navegador.
+
+> 💡 **Consejo:** ante la duda de por qué algo no se pinta, mira primero la petición con **F12** y después el código. Casi siempre la respuesta está en la red.
+
+## 01.5. Criterios de elección entre arquitecturas
+
+Con las tres casas sobre la mesa, elegir es responder a una sola pregunta: ¿quién tiene que pagar el coste de esta aplicación, mi servidor o el navegador del usuario? La tabla y el diagrama son la versión corta de esa conversación.
+
+```mermaid
+flowchart TD
+    A{"¿Qué exige<br/>tu aplicación?"} --> B["Que la lógica no salga<br/>del servidor y se actualice de golpe"]
+    A --> C["Que funcione sin conexión<br/>o sin servidor propio"]
+    A --> D["La misma interfaz en<br/>navegador y escritorio"]
+    B --> E["Servidor"]
+    C --> F["Cliente"]
+    D --> G["Híbrido"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#FF9800,color:#fff
+    style D fill:#9C27B0,color:#fff
+    style E fill:#2196F3,color:#fff
+    style F fill:#FF9800,color:#fff
+    style G fill:#9C27B0,color:#fff
+```
+
+| Si tu aplicación... | Casa que encaja | Por qué |
+|---|---|---|
+| **Tiene lógica secreta** y muchos usuarios a la vez | **Servidor** | El programa no baja y cada sesión es barata de arrancar |
+| **Trabaja sin conexión** o se instala en el equipo | **Cliente** | Una vez bajado, el programa no vuelve a pedir nada |
+| **Quiere la misma interfaz** en navegador y escritorio | **Híbrido** | La biblioteca de componentes se escribe una vez |
+| **Solo necesita páginas informativas** | Servidor estático | No hace falta lógica viva en ninguna parte |
+
+📌 **Ejemplo real:** Google. El buscador devuelve resultados como documentos que el servidor escribe de cabo a rabo, mientras que su mapa baja un programa grande a la primera carga y después trabaja solo: dos respuestas distintas a dos preguntas distintas.
+
+> ⚠️ **Advertencia:** no elijas arquitectura por el nombre bonito ni porque la esté usando tu aplicación favorita. Elige por quién paga el coste y por qué circunstancias tiene tu proyecto; una decisión de arquitectura mal puesta se paga en cada despliegue.
+
+## 01.6. Buenas prácticas
+
+- **Decisión en papel primero**: dibuja las tres casas y anota el motivo antes de crear el proyecto; un `dotnet new` elegido a la ligera arrastra a todos los compañeros
+- **El servidor sigue mandando**: la primera página, los ficheros y los datos salen de él, aunque la lógica corra en el navegador
+- **Mira la petición antes que el código**: con **F12** y la pestaña **Network** sabes qué casa corre antes de leer una sola línea
+- **Una responsabilidad por componente**: si una pieza hace tres cosas, son tres piezas que se pueden pintar y probar por separado
+- **La misma interfaz, un solo código**: cuando haya varias casas, comparte la biblioteca de componentes y deja que cada huésped aporte lo suyo
+
+## 01.7. Reto: arranca el cliente de Funkos y decide dónde corre
+
+> Crea el proyecto del cliente de Funkos, elige arquitectura y comprueba con tus propios ojos quién pinta cada cosa.
+
+### 01.7.1. Contexto
+
+**Paso 0:** en papel, dibuja las tres casas del apartado 01.2 con sus flechas de "qué viaja", elige una para tu cliente y anota el motivo en una frase. Para el resto necesitas el SDK de .NET 10 y la guía de comandos del punto 00.
+
+### 01.7.2. Modelo de datos
+
+| Propiedad | Tipo | Obligatorio |
+|-----------|------|:-----------:|
+| `id` | int | Sí (autogenerado) |
+| `nombre` | string | Sí |
+| `categoria` | string | Sí |
+| `anio` | int | Sí |
+| `precioReferencia` | decimal | Sí |
+| `imagen` | string? | No |
+| `etiquetas` | List\<string\>? | No |
+| `activo` | bool | Sí |
+| `esNovedad` | bool | Sí |
+
+### 01.7.3. Almacenamiento
+
+Mientras decides arquitectura, el repositorio va en memoria dentro del propio proyecto: si la casa elegida es el cliente, no hay servidor detrás y la lista vive donde corre el programa.
+
+```csharp
+// Repositorio en memoria: para un cliente 100% cliente no hay servidor detrás
+public static class RepositorioFunkos
+{
+    private static readonly List<Funko> Funkos =
+    [
+        new() { Id = 1, Nombre = "Spider-Man", Categoria = "Comics", Anio = 2022, PrecioReferencia = 14.99m, Activo = true, EsNovedad = true },
+        new() { Id = 2, Nombre = "Master Chief", Categoria = "Videojuegos", Anio = 2021, PrecioReferencia = 12.50m, Activo = true, EsNovedad = false },
+        new() { Id = 3, Nombre = "Ryu", Categoria = "Videojuegos", Anio = 2020, PrecioReferencia = 11.00m, Activo = false, EsNovedad = false },
+    ];
+
+    public static IReadOnlyList<Funko> ObtenerTodos() => Funkos;
+}
+```
+
+Rellena la lista con tres figuras de modo que haya una activa y novedad, una activa sin novedad y una dada de baja: te servirá para las pintadas de los próximos puntos.
+
+### 01.7.4. Retos
+
+1. **En papel primero:** con la elección de la fase 0 delante, escribe en el README del proyecto qué casa has elegido y qué viaja por la red en ella
+2. Crea la solución y el proyecto con la plantilla `blazor`, poniendo en `-int` el modo que corresponde a tu elección
+3. Ejecútalo con `dotnet run --project` y abre la portada que trae la plantilla; comprueba con **F12** que la petición de la página responde **200**
+4. En la pestaña **Network**, identifica los dos indicadores del truco del punto 01.4: la conexión **WS** si la lógica vive en el servidor, o los ficheros `.dll` si vive en el navegador; anota cuál aparece
+5. Crea la página `/funkos` con `@page "/funkos"` que pinte tus tres figuras del repositorio en memoria, y comprueba con **F12** que al pulsar un botón de la página no se genera ninguna petición nueva en **Network**
+6. Comprueba que la portada sigue respondiendo **200** tras el cambio y que no hay errores en la consola del navegador
+
+**Puntos extra:**
+
+- Repite los pasos 3 y 4 con los otros dos modos de la plantilla y compara en **Network** el tamaño de la primera carga de cada uno
+- Monta la lista de figuras como componente en una biblioteca de componentes separada y llámala desde la página
+
+---
+
+**Resumen del punto:**
+
+| Concepto | Descripción |
+|----------|-------------|
+| **Componente** | Pieza de interfaz con estado, manejador y plantilla que se repinta sola |
+| **Las tres casas** | Servidor, cliente e híbrido: la casa decide lo que viaja y quién paga |
+| **Redirección de ejecución** | El servidor devuelve un documento terminado o devuelve un proceso vivo |
+| **Ciclo de una petición** | Recibido, renderizado, enviado y vuelta a pintar, en las cuatro fases |
+| **Elección** | Se decide por quién paga el coste, con la tabla y el diagrama del 01.5 |
+| **Comprobado** | Arquitectura elegida y anotada en el README; la lista se pinta sin peticiones nuevas en **Network**; la portada responde **200** |
+
+**¿Qué viene después?**
+
+En el siguiente punto abrimos el modelo unificado de Blazor: el mismo lenguaje Razor que ya conoces, con las tres casas conviviendo en un solo proyecto y una etiqueta que decide el modo página a página.
