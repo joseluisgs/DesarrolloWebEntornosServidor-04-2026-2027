@@ -1,0 +1,58 @@
+﻿# Compilación
+bin/
+obj/
+out/
+
+# IDEs
+.idea/
+.vs/
+.vscode/
+*.sln.iml
+*.DotSettings.user
+
+# Archivos temporales
+*.user
+*.suo
+*.userprefs
+*.log
+*.cache
+*.pdb
+*.tmp
+*.bak
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+artifacts/
+
+# Publicaciones
+publish/
+TestResults/
+
+# Contenido multimedia y docs (no subir a git)
+/multimedia/
+/docs/
+/apuntes/
+/evaluacion/
+/ejemplos/
+/dos/
+*.pptx
+.DS_Store
+upload.sh
+
+# Material archivado y material no versionado
+back/
+
+# Índice interno de la unidad (material de trabajo, no se sube)
+/indice.md
+
+# Node y Slidev
+node_modules/
+.slidev/
+dist/
+*.local
+.npm/
+
+# Instrucciones locales de agentes
+AGENTS.md
