@@ -179,7 +179,7 @@ graph TD
     style F fill:#4CAF50,color:#fff
 ```
 
-Detalles que importan: en .NET 10 los ensamblados del cliente se empaquetan con extensión `.wasm` (así que el `Include` lleva `.wasm`, no `.dll`), solo aplica a aplicaciones WebAssembly, no se difería el marco del runtime, y si la navegación cambia mientras cargas, el `CancellationToken` del aviso hay que respetarlo tirando de él.
+Detalles que importan: en .NET 10 los ensamblados del cliente se empaquetan con extensión `.wasm` (así que el `Include` lleva `.wasm`, no `.dll`), solo aplica a aplicaciones WebAssembly, no se difería el motor base de .NET, y si la navegación cambia mientras cargas, el `CancellationToken` del aviso hay que respetarlo tirando de él.
 
 📌 **Ejemplo real:** Una app con un módulo de informes: quien solo navega por el catálogo nunca paga los megas del generador de PDFs; el día que alguien abre un informe, baja su ensamblado y ya está.
 

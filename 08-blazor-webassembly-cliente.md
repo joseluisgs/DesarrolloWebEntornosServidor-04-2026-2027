@@ -84,7 +84,7 @@ sequenceDiagram
 
     N->>S: Pide index.html
     S-->>N: HTML con el splash de carga
-    N->>S: Baja el marco de Blazor (el runtime)
+    N->>S: Baja el marco de Blazor (el motor)
     N->>S: Baja las DLL de tu aplicación
     Note over N: WebAssembly arranca .NET aquí dentro
     N->>N: Ejecuta Program.cs en el navegador

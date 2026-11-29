@@ -51,12 +51,12 @@ Tres piezas que conviene separar con claridad:
 | Pieza | Qué es | Quién la aporta |
 |---|---|---|
 | **BlazorWebView** | El control que manda la biblioteca a la superficie | El paquete `Microsoft.AspNetCore.Components.WebView.Wpf` |
-| **WebView2** | El navegador del sistema que dibuja | Windows, con su runtime instalado |
+| **WebView2** | El navegador del sistema que dibuja | Windows, con su WebView2 instalado |
 | **Tu biblioteca** | Los componentes, igual que en la web | Tu proyecto RCL del punto 14 |
 
 📌 **Ejemplo real:** Teams. Su aplicación de escritorio es una ventana del sistema cuyo interior es HTML: cuando la abres, lo que ves dentro se pinta como una web. Tu caso es el mismo patrón, pero con C# y Razor como dueños de todo el interior.
 
-> ⚠️ **Advertencia:** el control necesita el runtime de WebView2 instalado en la máquina; si falta, la aplicación se cae al arrancar con `WebView2RuntimeNotFoundException`. En los equipos de clase viene con Edge, pero si un equipo viejo no lo trae, es lo primero que se comprueba.
+> ⚠️ **Advertencia:** el control necesita que el motor de WebView2 esté instalado en la máquina; si falta, la aplicación se cae al arrancar con `WebView2RuntimeNotFoundException`. En los equipos de clase viene con Edge, pero si un equipo viejo no lo trae, es lo primero que se comprueba.
 
 > 💡 **Consejo:** el `BlazorWebView` no trae F12: la ventana no es un navegador con herramientas. Para mirar dentro, el depurador de .NET con puntos de parada en tus componentes, que es además donde ya trabajas.
 
@@ -164,7 +164,7 @@ Cada casa sirve sus ficheros. En el escritorio, el `index.html` del `HostPage` e
 <body>
     <div id="app">Cargando...</div>
     <div id="blazor-error-ui">Algo ha fallado. <a href="">Recargar</a></div>
-    <!-- Ojo al nombre: aquí NO hay runtime de WebAssembly que descargar -->
+    <!-- Ojo al nombre: aquí NO hay motor de WebAssembly que descargar -->
     <script src="_framework/blazor.webview.js"></script>
 </body>
 ```
