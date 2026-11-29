@@ -2,8 +2,9 @@
   - [6.1. Páginas con ruta: la directiva de página](#61-páginas-con-ruta-la-directiva-de-página)
   - [6.2. El enrutador y las rutas con parámetros](#62-el-enrutador-y-las-rutas-con-parámetros)
   - [6.3. Menús y navegación sin recargar](#63-menús-y-navegación-sin-recargar)
-  - [6.4. Maquetas de página: layout y secciones](#64-maquetas-de-página-layout-y-secciones)
+  - [6.4. Maquetas de página: la carcasa y sus secciones](#64-maquetas-de-página-la-carcasa-y-sus-secciones)
   - [6.5. Consultas en la URL y página no encontrada](#65-consultas-en-la-url-y-página-no-encontrada)
+    - [La 404 tiene dos puertas](#la-404-tiene-dos-puertas)
   - [6.6. Buenas prácticas](#66-buenas-prácticas)
   - [6.7. Reto: da direcciones a tu cliente de Funkos](#67-reto-da-direcciones-a-tu-cliente-de-funkos)
     - [6.7.1. Contexto](#671-contexto)
@@ -56,7 +57,7 @@ Y si vienes de la unidad anterior, esto ya te suena: el `@page` de Razor Pages y
 | | Razor Pages (unidad anterior) | Blazor |
 |---|---|---|
 | **Fija** | La dirección de un `.cshtml` | La dirección de un `.razor` con `@page` |
-| **Detrás hay** | Un `PageModel` con sus handlers | El propio componente |
+| **Detrás hay** | Un `PageModel` con sus manejadores | El propio componente |
 | **Variar la dirección** | Se pone otra página | Se repite `@page` en el mismo fichero |
 | **Sin la directiva** | La página no se puede pedir | El componente solo se monta desde otro |
 
@@ -120,7 +121,7 @@ El nombre del segmento (`Id`) corresponde con el nombre de la propiedad, y esa c
 | `int` / `long` | `/productos/{Id:long}` | Números enteros |
 | `decimal` | `/ofertas/{Precio:decimal}` | Números con decimales |
 | `bool` | `/listado/{SoloActivos:bool}` | `true` o `false` |
-| `guid` | `/pedidos/{Codigo:guid}` | Identificadores GUI |
+| `guid` | `/pedidos/{Codigo:guid}` | Identificadores GUID |
 | `?` opcional | `/productos/{Id?}` | Ruta con o sin ese trozo |
 | `*` atrapador | `/docs/{*Ruta}` | Varias carpetas de una vez |
 
@@ -134,7 +135,7 @@ El nombre del segmento (`Id`) corresponde con el nombre de la propiedad, y esa c
 
 ## 6.3. Menús y navegación sin recargar
 
-Hay dos formas de resolver una URL, y conviene distinguirlas. Cuando la pantalla es estática, el enrutador del servidor resuelve con la ruta de la petición HTTP; cuando la pantalla es interactiva, el enrutador vive en el cliente, mira la dirección del navegador y cambia de pantalla **sin pedir un documento nuevo**. Además, en las Blazor Web App la navegación entre páginas está mejorada: en vez de recargar el documento, se pide solo el contenido con un `fetch` y se parchea en la página, conservando hasta la posición de scroll.
+Hay dos formas de resolver una URL, y conviene distinguirlas. Cuando la pantalla es estática, el enrutador del servidor resuelve con la ruta de la petición HTTP; cuando la pantalla es interactiva, el enrutador vive en el cliente, mira la dirección del navegador y cambia de pantalla **sin pedir un documento nuevo**. Además, en las Blazor Web App la navegación entre páginas está mejorada: en vez de recargar el documento, se pide solo el contenido con un `fetch` y se parchea en la página, conservando hasta la posición de desplazamiento.
 
 El menú se hace con `NavLink`, que es un enlace normal que además enciende su clase `active` cuando la URL le corresponde:
 
@@ -165,8 +166,8 @@ Cuando quien manda en la navegación es el código, no un enlace, se usa el serv
 graph LR
     A["Pulsas un enlace<br/>o NavigateTo"] --> B{"¿Quién resuelve?"}
     B -->|"Pantalla interactiva"| C["El enrutador del cliente<br/>CAMBIA LA PANTALLA<br/>sin documento nuevo"]
-    B -->|"Pantalla estática"| D["Navegación mejorada:<br/>fetch y parche del DOM"]
-    C --> E["La URL y el scroll<br/>se quedan como estaban"]
+    B -->|"Pantalla estática"| D["Navegación mejorada:<br/>petición de contenido<br/>y parche del DOM"]
+    C --> E["La URL y el desplazamiento<br/>se quedan como estaban"]
     D --> E
 
     style A fill:#607D8B,color:#fff
@@ -178,13 +179,13 @@ graph LR
 
 📌 **Ejemplo real:** Gmail. Al abrir un correo, la dirección pasa de `/inbox` a `/inbox/18c...` sin que la pantalla se caiga un instante: es exactamente la experiencia que estás montando aquí.
 
-> ⚠️ **Advertencia:** a veces sí que quieres una recarga de verdad, por ejemplo cuando ha cambiado algo global que el cliente no se entera. Para eso está `NavigateTo(url, forceLoad: true)`, que salta el enrutador y obliga al navegador a pedir la página al servidor; también puedes poner `data-enhance-nav="false"` en un enlace para que ese enlace concreto recargue.
+> ⚠️ **Advertencia:** a veces sí que quieres una recarga de verdad, por ejemplo cuando ha cambiado algo global de lo que el cliente no se entera. Para eso está `NavigateTo(url, forceLoad: true)`, que salta el enrutador y obliga al navegador a pedir la página al servidor; también puedes poner `data-enhance-nav="false"` en un enlace para que ese enlace concreto recargue.
 
 > 🔧 **Truco:** si la navegación entre pantallas tarda (una que baja datos, por ejemplo), añade un `<Navigating>` dentro del `Router` con un "Cargando...": aparece solo mientras cambia la pantalla y se quita al llegar.
 
 > 💡 **Consejo:** para moverte, usa enlaces de verdad (`NavLink` con `href`): son los que se pueden abrir en otra pestaña, copiar y compartir. `NavigateTo` se guarda para cuando la decisión la toma el código, como después de guardar.
 
-## 6.4. Maquetas de página: layout y secciones
+## 6.4. Maquetas de página: la carcasa y sus secciones
 
 Todas tus pantallas comparten barra, menú y pie. Esa carcasa es una maqueta, un componente que no pinta contenido propio sino el hueco que le manda cada pantalla.
 
@@ -366,7 +367,7 @@ Cuando la dirección no corresponde a nada, hay dos caminos y la plantilla ya tr
 | Concepto | Descripción |
 |----------|-------------|
 | **`@page`** | Convierte un componente en pantalla con dirección, y una pantalla puede repetirla |
-| **Enrutador** | `Router` que casea la URL con su pantalla, le pasa los parámetros y manda al `NotFoundPage` si nada case |
+| **Enrutador** | `Router` que casa la URL con su pantalla, le pasa los parámetros y manda al `NotFoundPage` si nada case |
 | **Parámetros y restricciones** | El segmento `{Id:long}` llega como `[Parameter]`; sin atributo, no llega |
 | **Navegación sin recarga** | `NavLink` con su `active`, `NavigateTo` del código y navegación mejorada en modo estático |
 | **Maqueta y secciones** | `DefaultLayout` con `@Body`, `@layout` excepcional y `SectionOutlet`/`SectionContent` |
