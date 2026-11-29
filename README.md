@@ -19,6 +19,7 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 9.  [Convivencia: componentes dentro de páginas y controladores](09-convivencia-componentes.md)
 10. [Formularios y validación cliente/servidor en tiempo real](10-formularios-validacion.md)
 11. [Interoperabilidad con JavaScript](11-interoperabilidad-javascript.md)
+12. [Comunicación multinivel y estado centralizado](12-estado-multinivel-store.md)
 
 
 ## Proyecto integrador
