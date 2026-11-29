@@ -99,7 +99,7 @@ graph TD
 <TarjetaProducto Producto="p" />
 ```
 
-El nombre del atributo tiene que ser exactamente el de la propiedad: si escribiste `Producto` y pones `producto`, en desarrollo verás el aviso correspondiente; si pones otro nombre distinto, la propiedad se queda en su valor por defecto y la pieza pinta un hueco.
+El nombre del atributo tiene que corresponderse con el de la propiedad: si pones un nombre distinto, la propiedad se queda en su valor por defecto y la pieza pinta un hueco sin dar ningún error, que es justo lo que previene `EditorRequired`. Las mayúsculas no importan en esa correspondencia, pero el resto del nombre sí.
 
 | Lo que baja del padre | Ejemplo en la etiqueta |
 |---|---|
@@ -116,7 +116,7 @@ El nombre del atributo tiene que ser exactamente el de la propiedad: si escribis
 
 ## 4.3. Eventos: los avisos que suben al padre
 
-El hijo no manda en la pantalla, avisa. Para eso tiene los eventos: propiedades de tipo `EventCallback` que el padre rellena con un método suyo. Cuando la pieza hijo ejecuta el callback, está llamando al padre sin importarse cómo se llama ni qué tiene dentro.
+El hijo no manda en la pantalla, avisa. Para eso tiene los eventos: propiedades de tipo `EventCallback` que el padre rellena con un método suyo. Cuando la pieza hija ejecuta el callback, está llamando al padre sin importarse cómo se llama ni qué tiene dentro.
 
 ```razor
 @* Components/TarjetaProducto.razor, con su aviso *@
@@ -318,7 +318,7 @@ Cada pieza puede traer su propia hoja de estilos, en un fichero `.razor.css` jun
 
 El enlace al fichero juntado ya viene en la carcasa de la aplicación, en `App.razor`, con el nombre del proyecto seguido de `.styles.css`; no hay que añadirlo a mano.
 
-📌 **Ejemplo real:** Airbnb. Cada tarjeta de alojamiento lleva su pinta propia con sus reglas al lado de su plantilla: cambiar el hover de una tarjeta no toca ni la barra de búsqueda ni el mapa, aunque las tres estén en la misma pantalla.
+📌 **Ejemplo real:** Airbnb. Cada tarjeta de alojamiento lleva su pinta propia con sus reglas al lado de su plantilla: cambiar el efecto al pasar el ratón por encima de una tarjeta no toca ni la barra de búsqueda ni el mapa, aunque las tres estén en la misma pantalla.
 
 > 💡 **Consejo:** estilos junto a su pieza y nombres de clase cortos y suyos. Si te encuentras escribiendo selectores que empiezan por el nombre de otra pieza, estás acoplando lo que iba separado.
 
