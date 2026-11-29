@@ -26,6 +26,7 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 16. [Autenticación y autorización en componentes](16-autenticacion-componentes.md)
 17. [Pruebas y depuración de componentes](17-pruebas-depuracion.md)
 18. [Optimización del rendimiento de los componentes](18-rendimiento-componentes.md)
+19. [Documentación de la interfaz y despliegue](19-documentacion-despliegue.md)
 
 
 ## Proyecto integrador
