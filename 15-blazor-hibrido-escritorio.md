@@ -146,6 +146,23 @@ Aquí se cobra lo que prometió el punto 14: el mismo proyecto `ProjectReference
 
 El reparto es el del punto 14 con un caso más: lo que la biblioteca pide por interfaz, cada huésped lo implementa; y los ficheros de configuración no viajan: cada casa lee el suyo.
 
+```mermaid
+graph TD
+    U["FunkosUi<br/>la biblioteca"] --> W["Se compila dentro de<br/>FunkosUi.Web"]
+    U --> X["Se compila dentro de<br/>FunkosUi.Wpf"]
+    W --> P["Una app web<br/>que se pide por dirección"]
+    X --> Q["Un .exe<br/>que se instala"]
+    P --> R["MISMA PANTALLA<br/>DOS PROGRAMAS"]
+    Q --> R
+
+    style U fill:#9C27B0,color:#fff
+    style W fill:#2196F3,color:#fff
+    style X fill:#FF9800,color:#fff
+    style P fill:#2196F3,color:#fff
+    style Q fill:#FF9800,color:#fff
+    style R fill:#4CAF50,color:#fff
+```
+
 📌 **Ejemplo real:** AulaChat. La biblioteca `Client.Blazor.Components` compila dentro de su aplicación de navegador y dentro de su `.exe` de escritorio: mismas componentes, mismas stores, dos programas.
 
 > 💡 **Consejo:** si algo de la biblioteca funciona en la web y falla en la ventana, sospecha en este orden: servicios que el huésped no registra, configuración que no encuentra y ficheros estáticos que no se sirven. Los tres son del huésped, no de la biblioteca.
@@ -176,6 +193,22 @@ Los tres detalles que se llevan a las respuestas de examen: el `<base href="/" /
 | `wwwroot` del huésped | `index.html`, iconos | El propio proyecto WPF |
 | `_content/` de la biblioteca | `css/app.css`, `js/ui.js` | El pipeline de ficheros estáticos (SDK Razor) |
 | `_framework/` | `blazor.webview.js` | El paquete del control |
+
+```mermaid
+graph TD
+    A["La ventana: index.html<br/>el HostPage"] --> B["wwwroot del huésped<br/>iconos y su css"]
+    A --> C["_content/FunkosUi/<br/>los estilos de la biblioteca"]
+    A --> D["_framework/<br/>blazor.webview.js"]
+    B --> E["Todo se sirve desde tu proceso<br/>SIN SERVIDOR NI RED"]
+    C --> E
+    D --> E
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#9C27B0,color:#fff
+    style D fill:#FF9800,color:#fff
+    style E fill:#4CAF50,color:#fff
+```
 
 > 📝 **Nota:** el JavaScript funciona dentro de la ventana: hay DOM de verdad, así que tu interop del punto 11 se comporta como en el navegador, con la única diferencia de que no hay barra de direcciones ni red detrás. Lo que no hay es consola: lo que un `console.log` diría en la web, aquí se dice con una salida de depuración.
 
