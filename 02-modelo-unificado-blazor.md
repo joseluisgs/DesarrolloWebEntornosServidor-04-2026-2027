@@ -128,7 +128,7 @@ graph TD
 
 📌 **Ejemplo real:** Spotify. Su aplicación web mezcla pantallas que bastan con leer (la de inicio se pinta y no cambia) y pantallas donde el navegador trabaja solo (el reproductor, que reacciona sin esperar): cada pantalla pide el nivel de interactividad que necesita, no la aplicación entera.
 
-> ⚠️ **Advertencia:** el modelo anterior sigue ahí, compilando. El código con `AddServerSideBlazor`, `MapBlazorHub` o `blazor.server.js` no está retirado en .NET 10, pero tampoco es la plantilla ni la vía recomendada: la plantilla de Blazor Server desapareció tras .NET 7 y la de Blazor WebAssembly alojada en .NET 8. Un proyecto nuevo empieza por `dotnet new blazor`.
+> ⚠️ **Advertencia:** el modelo anterior sigue ahí, compilando. El código con `AddServerSideBlazor`, `MapBlazorHub` o `blazor.server.js` no está retirado en .NET 10, pero tampoco es la plantilla ni la vía recomendada: si ejecutas `dotnet new list blazor` solo salen dos plantillas, `blazor` y `blazorwasm`: la de Blazor Server y la de WebAssembly alojada ya no se crean. Un proyecto nuevo empieza por `dotnet new blazor`.
 
 > 💡 **Consejo:** la plantilla arranca en modo servidor (`-int Server` es el valor por defecto) porque es el que menos pesa al cargar; cambiar de opinión después es cuestión de mover etiquetas, no de rehacer el proyecto.
 
@@ -162,7 +162,7 @@ Y cuando el modo afecta solo a una pieza, la etiqueta va en el uso del component
 
 | Dónde pones `@rendermode` | Qué se vuelve interactivo | Qué queda fuera |
 |---|---|---|
-| **En la página** | La página entera, con su layout | El resto de la aplicación |
+| **En la página** | La página entera, con su maqueta | El resto de la aplicación |
 | **En el uso de un componente** | Solo esa pieza y lo que monte dentro | La página que lo contiene |
 | **En ningún sitio** | Nada: la pantalla es estática | Todo, que sigue pintándose en el servidor |
 
@@ -195,7 +195,7 @@ app.MapRazorComponents<App>()
 app.Run();
 ```
 
-El HTML sale del componente `App.razor`, que es la carcasa de la aplicación: dentro van el layout, las páginas y el script que arranca Blazor.
+El HTML sale del componente `App.razor`, que es la carcasa de la aplicación: dentro van la maqueta, las páginas y el script que arranca Blazor.
 
 ```razor
 @* Components/App.razor, extracto de la carcasa *@
