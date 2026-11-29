@@ -1,19 +1,19 @@
-- [03. Anatomía de un componente: plantilla, estado y comportamiento](#03-anatomía-de-un-componente-plantilla-estado-y-comportamiento)
-  - [03.1. La plantilla: marcado Razor con C# dentro](#031-la-plantilla-marcado-razor-con-c-dentro)
-  - [03.2. El estado: los datos que hacen reaccionar al componente](#032-el-estado-los-datos-que-hacen-reaccionar-al-componente)
-  - [03.3. El comportamiento: eventos, métodos y ciclo de vida](#033-el-comportamiento-eventos-métodos-y-ciclo-de-vida)
-  - [03.4. El renderizado: por qué se vuelve a pintar](#034-el-renderizado-por-qué-se-vuelve-a-pintar)
-  - [03.5. Parámetros, directivas y bloque de código](#035-parámetros-directivas-y-bloque-de-código)
-  - [03.6. Dependencias inyectadas en la plantilla](#036-dependencias-inyectadas-en-la-plantilla)
-  - [03.7. Buenas prácticas](#037-buenas-prácticas)
-  - [03.8. Reto: da vida al estado de tu cliente de Funkos](#038-reto-da-vida-al-estado-de-tu-cliente-de-funkos)
-    - [03.8.1. Contexto](#0381-contexto)
-    - [03.8.2. Modelo de datos](#0382-modelo-de-datos)
-    - [03.8.3. Retos](#0383-retos)
+- [3. Anatomía de un componente: plantilla, estado y comportamiento](#3-anatomía-de-un-componente-plantilla-estado-y-comportamiento)
+  - [3.1. La plantilla: marcado Razor con C# dentro](#31-la-plantilla-marcado-razor-con-c-dentro)
+  - [3.2. El estado: los datos que hacen reaccionar al componente](#32-el-estado-los-datos-que-hacen-reaccionar-al-componente)
+  - [3.3. El comportamiento: eventos, métodos y ciclo de vida](#33-el-comportamiento-eventos-métodos-y-ciclo-de-vida)
+  - [3.4. El renderizado: por qué se vuelve a pintar](#34-el-renderizado-por-qué-se-vuelve-a-pintar)
+  - [3.5. Parámetros, directivas y bloque de código](#35-parámetros-directivas-y-bloque-de-código)
+  - [3.6. Dependencias inyectadas en la plantilla](#36-dependencias-inyectadas-en-la-plantilla)
+  - [3.7. Buenas prácticas](#37-buenas-prácticas)
+  - [3.8. Reto: da vida al estado de tu cliente de Funkos](#38-reto-da-vida-al-estado-de-tu-cliente-de-funkos)
+    - [3.8.1. Contexto](#381-contexto)
+    - [3.8.2. Modelo de datos](#382-modelo-de-datos)
+    - [3.8.3. Retos](#383-retos)
 
 
 
-# 03. Anatomía de un componente: plantilla, estado y comportamiento
+# 3. Anatomía de un componente: plantilla, estado y comportamiento
 
 > 💡 **Punto de partida:** Cuando pulsas "Me gusta" en una foto de Instagram, la estampa se pinta en rojo y el contador sube, sin que la página se mueva. Ese gesto es un componente entero en acción: lo que se ve (la plantilla), lo que recuerda (el estado) y lo que hace al pulsar (el comportamiento). En este punto desmontas un componente por dentro para que sepas de qué está hecho cada uno de sus tornillos.
 
@@ -29,7 +29,31 @@ En este punto aprenderás a reconocer las tres partes de cualquier componente, a
 
 > 📝 **Nota:** seguimos con ProductosApp: los componentes de este punto pintan su catálogo a partir del repositorio en memoria, con el dominio de siempre.
 
-## 03.1. La plantilla: marcado Razor con C# dentro
+Un componente se abre en tres partes que se distinguen a la vista: la plantilla, que es lo que se ve; el estado, que es lo que recuerda; y el comportamiento, que es lo que hace. Las tres viven en el mismo fichero y ninguna funciona sin las otras. ¿Qué sería de una plantilla que nunca cambia, de un estado que nadie lee o de un botón sin manejador? Este es el mapa antes de entrar:
+
+| Parte | Qué es | Dónde vive | Sin ella, la pieza... |
+|---|---|---|---|
+| **Plantilla** | El marcado Razor con HTML, expresiones y directivas | La parte de arriba del `.razor` | No se ve nada |
+| **Estado** | Los campos que la pieza recuerda mientras vive | El bloque `@code` | Pintaría siempre lo mismo |
+| **Comportamiento** | Manejadores de eventos y ciclo de vida | Los métodos del bloque `@code` | Nada cambiaría al pulsar |
+
+```mermaid
+graph TD
+    A["La plantilla<br/>lo que se ve"] --> D["Al pintarse<br/>sale el marcado"]
+    B["El estado<br/>lo que recuerda"] -->|"si cambia"| E["El motor repinta<br/>la pieza"]
+    C["El comportamiento<br/>lo que hace"] -->|"eventos y ciclo de vida"| B
+    E --> A
+    D --> F["El marcado en el DOM"]
+
+    style A fill:#2196F3,color:#fff
+    style B fill:#FF9800,color:#fff
+    style C fill:#9C27B0,color:#fff
+    style D fill:#607D8B,color:#fff
+    style E fill:#4CAF50,color:#fff
+    style F fill:#607D8B,color:#fff
+```
+
+## 3.1. La plantilla: marcado Razor con C# dentro
 
 La plantilla es la parte que se ve: HTML con expresiones, directivas y estructuras de control encima. Lo que escribes ahí no es un texto que se copia tal cual, sino una receta que el componente convierte en marcado cada vez que se pinta.
 
@@ -70,7 +94,7 @@ Dentro de la plantilla puedes usar las mismas estructuras de la unidad anterior:
 
 > 💡 **Consejo:** si el editor te subraya la plantilla rara, mira primero el equilibrio de llaves y paréntesis de C#: el marcado HTML casi nunca es el culpable.
 
-## 03.2. El estado: los datos que hacen reaccionar al componente
+## 3.2. El estado: los datos que hacen reaccionar al componente
 
 El estado es el conjunto de datos que la pieza recuerda mientras vive: sus campos y propiedades. No es una costumbre, es el combustible del repintado: cuando el estado cambia, la plantilla se dibuja otra vez con los valores nuevos.
 
@@ -94,7 +118,7 @@ El estado vive en la instancia del componente: cada pieza de la pantalla tiene e
 
 > ⚠️ **Advertencia:** el estado no sobrevive a la recarga de la página ni al cierre de la pestaña. Si algo tiene que aguantar de verdad (la sesión, el carrito), se guarda en el sitio que corresponde, que es asunto de los puntos 12 y siguientes.
 
-## 03.3. El comportamiento: eventos, métodos y ciclo de vida
+## 3.3. El comportamiento: eventos, métodos y ciclo de vida
 
 El comportamiento son los métodos de la pieza: los manejadores que se ejecutan cuando algo pasa y los métodos del ciclo de vida que el framework llama por su cuenta. Los primeros los llamas tú con un evento; los segundos, el motor de Blazor.
 
@@ -167,9 +191,9 @@ Si la pieza se suscribe a algo (una conexión, un temporizador, un servicio que 
 
 > 🔧 **Truco:** si no sabes si una pieza está entrando y saliendo de la escena, pon un punto de interrupción en `OnInitialized` y en `Dispose` y ejecuta el proyecto en modo depuración desde Rider.
 
-## 03.4. El renderizado: por qué se vuelve a pintar
+## 3.4. El renderizado: por qué se vuelve a pintar
 
-Blazor no vuelve a mandar la página entera: convierte la plantilla en un árbol de marcado, lo compara con el anterior y solo toca el DOM en lo que ha cambiado. Ese ciclo es el corazón de toda la unidad, y tiene un nombre: el repintado.
+Blazor no vuelve a mandar la página entera: convierte la plantilla en un árbol de marcado, lo compara con el anterior y solo toca el DOM en lo que ha cambiado. Ese ciclo es el corazón de toda la unidad, y tiene un nombre: el repintado. ¿Y quién avisa de que toca pintar? El propio motor, al terminar cualquier manejador: lo ves en el diagrama.
 
 ```mermaid
 graph TD
@@ -198,7 +222,7 @@ private void Refrescar() => StateHasChanged();
 
 > 💡 **Consejo:** antes de preocuparte por el rendimiento, deja que el repintado haga el suyo: está optimizado para comparar árboles pequeños. La optimización llega cuando hayas medido, que es el asunto del punto 18.
 
-## 03.5. Parámetros, directivas y bloque de código
+## 3.5. Parámetros, directivas y bloque de código
 
 Una pieza se declara con tres piezas de declaración: sus parámetros (lo que puede recibir), sus directivas (lo que le dices que haga o que sea) y su bloque `@code` (su clase por dentro).
 
@@ -238,7 +262,7 @@ Las directivas son palabras clave con arroba que mandan en la plantilla. Estas s
 
 > 💡 **Consejo:** el bloque `@code` es una clase normal: si crece más de lo que cabe en pantalla, mueve la lógica a un fichero de código por detrás (un `.razor.cs` parcial) y deja la plantilla limpia.
 
-## 03.6. Dependencias inyectadas en la plantilla
+## 3.6. Dependencias inyectadas en la plantilla
 
 Un componente no debe ir buscando datos por su cuenta ni crear lo que necesita: lo pide. El pedido se hace con `@inject`, que es la forma Razor de la inyección de dependencias que ya usaste en los servicios de la unidad anterior.
 
@@ -262,7 +286,7 @@ Primero se registra el servicio en `Program.cs`, con `builder.Services` de toda 
 
 > 💡 **Consejo:** si la pieza necesita cinco servicios, casi siempre está haciendo el trabajo de otra pieza o de un servicio intermedio: la inyección es la señal de que alguien está centralizando lógica.
 
-## 03.7. Buenas prácticas
+## 3.7. Buenas prácticas
 
 - **Una responsabilidad por pieza**: si la plantilla hace tres trabajos distintos, son tres componentes que se prueban por separado
 - **Estado lo mínimo**: guarda solo lo que cambia; lo demás se deriva en la propia plantilla
@@ -271,15 +295,15 @@ Primero se registra el servicio en `Program.cs`, con `builder.Services` de toda 
 - **No pintes a mano sin motivo**: el motor pinta al terminar el manejador; `StateHasChanged` solo llegando de fuera
 - **Deja el bucle para el archivo**: si `OnAfterRender` te está cambiando estado, paramos y repensamos
 
-## 03.8. Reto: da vida al estado de tu cliente de Funkos
+## 3.8. Reto: da vida al estado de tu cliente de Funkos
 
 > Monta la pieza que pinta tus figuras con estado propio, ciclo de vida completo y limpieza de recursos, y comprueba que todo ocurre sin que la página se recargue.
 
-### 03.8.1. Contexto
+### 3.8.1. Contexto
 
 **Paso 0:** en papel, dibuja la pieza que vas a hacer: qué se ve (plantilla), qué recuerda (estado) y qué botones tiene (comportamiento). El repositorio en memoria del punto 01 sigue siendo la fuente de datos, y la guía de comandos es la del punto 00.
 
-### 03.8.2. Modelo de datos
+### 3.8.2. Modelo de datos
 
 | Propiedad | Tipo | Obligatorio |
 |-----------|------|:-----------:|
@@ -293,7 +317,7 @@ Primero se registra el servicio en `Program.cs`, con `builder.Services` de toda 
 | `activo` | bool | Sí |
 | `esNovedad` | bool | Sí |
 
-### 03.8.3. Retos
+### 3.8.3. Retos
 
 1. **En papel primero:** termina el dibujo de la pieza y escribe al lado qué tres cosas va a recordar su estado
 2. Crea `Components/TarjetaFunko.razor` con su plantilla: nombre, categoría, precio y un badge de novedad que solo aparezca con `@if` cuando `esNovedad` sea cierto

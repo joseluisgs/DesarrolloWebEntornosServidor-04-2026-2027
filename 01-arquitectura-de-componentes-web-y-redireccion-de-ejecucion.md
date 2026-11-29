@@ -1,19 +1,21 @@
-- [01. Arquitectura de componentes web y redirección de ejecución](#01-arquitectura-de-componentes-web-y-redirección-de-ejecución)
-  - [01.1. Del documento HTML al componente](#011-del-documento-html-al-componente)
-  - [01.2. Dónde corre el código: servidor, cliente e híbrido](#012-dónde-corre-el-código-servidor-cliente-e-híbrido)
-  - [01.3. Redirección de ejecución: quién pinta y quién ejecuta](#013-redirección-de-ejecución-quién-pinta-y-quién-ejecuta)
-  - [01.4. El ciclo de una petición de componente](#014-el-ciclo-de-una-petición-de-componente)
-  - [01.5. Criterios de elección entre arquitecturas](#015-criterios-de-elección-entre-arquitecturas)
-  - [01.6. Buenas prácticas](#016-buenas-prácticas)
-  - [01.7. Reto: arranca el cliente de Funkos y decide dónde corre](#017-reto-arranca-el-cliente-de-funkos-y-decide-dónde-corre)
-    - [01.7.1. Contexto](#0171-contexto)
-    - [01.7.2. Modelo de datos](#0172-modelo-de-datos)
-    - [01.7.3. Almacenamiento](#0173-almacenamiento)
-    - [01.7.4. Retos](#0174-retos)
+- [1. Arquitectura de componentes web y redirección de ejecución](#1-arquitectura-de-componentes-web-y-redirección-de-ejecución)
+  - [1.1. Del documento HTML al componente](#11-del-documento-html-al-componente)
+  - [1.2. Dónde corre el código: servidor, cliente e híbrido](#12-dónde-corre-el-código-servidor-cliente-e-híbrido)
+  - [1.3. Redirección de ejecución: quién pinta y quién ejecuta](#13-redirección-de-ejecución-quién-pinta-y-quién-ejecuta)
+  - [1.4. El ciclo de una petición de componente](#14-el-ciclo-de-una-petición-de-componente)
+  - [1.5. Criterios de elección entre arquitecturas](#15-criterios-de-elección-entre-arquitecturas)
+  - [1.6. Blazor: de dónde viene y qué aporta](#16-blazor-de-dónde-viene-y-qué-aporta)
+  - [1.7. Blazor frente a Vue y Angular](#17-blazor-frente-a-vue-y-angular)
+  - [1.8. Buenas prácticas](#18-buenas-prácticas)
+  - [1.9. Reto: arranca el cliente de Funkos y decide dónde corre](#19-reto-arranca-el-cliente-de-funkos-y-decide-dónde-corre)
+    - [1.9.1. Contexto](#191-contexto)
+    - [1.9.2. Modelo de datos](#192-modelo-de-datos)
+    - [1.9.3. Almacenamiento](#193-almacenamiento)
+    - [1.9.4. Retos](#194-retos)
 
 
 
-# 01. Arquitectura de componentes web y redirección de ejecución
+# 1. Arquitectura de componentes web y redirección de ejecución
 
 > 💡 **Punto de partida:** Abres Discord en el navegador, escribes un mensaje y aparece en la lista al instante, sin que la página se recargue. Detrás de ese "sin recargar" hay una decisión que alguien tomó hace años: ¿quién tiene que estar vivo para reaccionar a tu tecla, el servidor o tu navegador? Y cuando la misma aplicación se abre en una ventana de Windows, ¿sigue siendo la misma aplicación? En este punto pintas el mapa de las arquitecturas de componentes y aprendes a ver quién pinta y quién ejecuta cada cosa.
 
@@ -29,7 +31,7 @@ En este punto aprenderás a distinguir una página que solo pinta de un componen
 
 > 📝 **Nota:** seguimos con ProductosApp, que en la unidad anterior eran páginas Razor Pages y controladores MVC. A partir de aquí su interfaz empieza a vivir en componentes.
 
-## 01.1. Del documento HTML al componente
+## 1.1. Del documento HTML al componente
 
 Toda la web empieza igual: el navegador pide un documento y el servidor devuelve HTML para que el navegador lo pinte. Ese documento es un muñeco de trapo: sabe lo que le han escrito y nada más. Un componente es otra cosa: es una pieza de la interfaz que además guarda sus datos y se vuelve a pintar sola cuando esos datos cambian.
 
@@ -109,7 +111,7 @@ graph TD
 
 > 💡 **Consejo:** un componente debería caber en una pantalla de código. Si no cabe, probablemente son dos: cada pieza con una responsabilidad es la que se repinta, se prueba y se reutiliza sola.
 
-## 01.2. Dónde corre el código: servidor, cliente e híbrido
+## 1.2. Dónde corre el código: servidor, cliente e híbrido
 
 El código de tu interfaz puede vivir en tres casas distintas, y la casa decide casi todo: lo que viaja por la red, lo que cuesta y cuándo se paga.
 
@@ -154,7 +156,7 @@ graph TD
 
 > 💡 **Consejo:** la casa no la elige el programador por su gusto, la elige la aplicación por sus circunstancias. Y la buena noticia es que en .NET 10 las tres pueden convivir en el mismo proyecto; preparar el terreno para eso es a lo que va el punto 02.
 
-## 01.3. Redirección de ejecución: quién pinta y quién ejecuta
+## 1.3. Redirección de ejecución: quién pinta y quién ejecuta
 
 Redirigir la ejecución es decidir en qué lado se ejecuta la lógica de la interfaz. El servidor, al recibir la petición, tiene delante dos caminos: responder con el documento terminado, o mandar lo necesario para que la lógica siga viva en el navegador.
 
@@ -203,7 +205,7 @@ Cuando el camino es el segundo, esa misma petición baja además el programa, y 
 
 > 💡 **Para el examen:** la redirección de ejecución es el eje que separa las tres arquitecturas: o el servidor devuelve HTML y cierra la petición, o devuelve un proceso y la conversación continúa. No hay un tercer camino.
 
-## 01.4. El ciclo de una petición de componente
+## 1.4. El ciclo de una petición de componente
 
 Cada pieza de la interfaz recorre siempre el mismo ciclo, en cuatro fases: se recibe, se renderiza, se envía y, si algo cambia, se vuelve a pintar. El dibujo de abajo es el mapa que usan los tres modos, porque los tres acaban hablando con el DOM de la misma manera.
 
@@ -255,7 +257,7 @@ Un componente mínimo basta para ver las cuatro fases en acción:
 
 > 💡 **Consejo:** ante la duda de por qué algo no se pinta, mira primero la petición con **F12** y después el código. Casi siempre la respuesta está en la red.
 
-## 01.5. Criterios de elección entre arquitecturas
+## 1.5. Criterios de elección entre arquitecturas
 
 Con las tres casas sobre la mesa, elegir es responder a una sola pregunta: ¿quién tiene que pagar el coste de esta aplicación, mi servidor o el navegador del usuario? La tabla y el diagrama son la versión corta de esa conversación.
 
@@ -288,7 +290,88 @@ flowchart TD
 
 > ⚠️ **Advertencia:** no elijas arquitectura por el nombre bonito ni porque la esté usando tu aplicación favorita. Elige por quién paga el coste y por qué circunstancias tiene tu proyecto; una decisión de arquitectura mal puesta se paga en cada despliegue.
 
-## 01.6. Buenas prácticas
+## 1.6. Blazor: de dónde viene y qué aporta
+
+Blazor no apareció ayer por capricho: es la respuesta de Microsoft a una pregunta vieja, cómo hacer interfaces de navegador sin salir de .NET. Y su historia, que es corta si la comparamos con la del resto del oficio, se puede contar en seis hitos.
+
+```mermaid
+graph LR
+    A["2017<br/>Steve Sanderson<br/>lo muestra en NDC Oslo"] --> B["feb 2018<br/>Proyecto experimental<br/>oficial de ASP.NET"]
+    B --> C["abr 2019<br/>Vista previa oficial<br/>Blazor Server con 3.0"]
+    C --> D["may 2020<br/>Blazor WebAssembly 3.2<br/>listo para producción"]
+    D --> E["2023<br/>.NET 8: un solo proyecto<br/>con varios modos"]
+    E --> F["Hoy<br/>.NET 10:<br/>la Blazor Web App unificada"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#2196F3,color:#fff
+    style D fill:#4CAF50,color:#fff
+    style E fill:#FF9800,color:#fff
+    style F fill:#9C27B0,color:#fff
+```
+
+El primer prototipo, en 2017, ejecutaba .NET dentro del navegador apoyándose en WebAssembly, el estándar que permite correr código compilado en la página sin instalar plugins. Entre medias llegó también el híbrido de escritorio y móvil con .NET MAUI, y en 2023 la apuesta se cerró con el modelo unificado que estás estudiando en el punto 02.
+
+> 📝 **Nota:** el nombre lo explica su autor: Browser + Razor, el navegador con el lenguaje de plantillas que Microsoft usa desde 2010. Si el nombre te sonaba raro, ya sabes de dónde sale.
+
+📌 **Ejemplo real:** AulaChat. El chat de clase comparte sus modelos, su procesador de comandos y su store entre la aplicación de navegador y la ventana de Windows: ese escribirlo una vez y servirlo en dos sitios es exactamente lo que aporta elegir el mismo lenguaje en las dos partes.
+
+### Qué aporta
+
+La historia está bien, pero lo que importa es lo que pone sobre la mesa de tu proyecto cada día:
+
+| Lo que aporta | En la práctica diaria |
+|---|---|
+| **C# de extremo a extremo** | La misma sintaxis en la interfaz y en el servidor, con los mismos tipos en los dos lados |
+| **Código compartido** | Las mismas clases, validaciones y librerías NuGet en cliente y servidor |
+| **Herramientas de .NET** | IntelliSense, puntos de parada que cruzan del navegador al servidor y `dotnet watch` |
+| **Modelo de componentes** | Plantilla, estado y eventos, el patrón que enseñaron Vue, Angular y React |
+| **Páginas sin JavaScript** | El servidor puede pintar la página entera sin mandar el marco de Blazor |
+| **Sin cadena de Node obligada** | `dotnet new`, `dotnet build`, `dotnet run`; LibMan y npm solo si los quieres |
+| **Ecosistema integrado** | Identity, SignalR y Entity Framework al mismo nivel que en cualquier aplicación .NET |
+| **Pruebas del mismo estilo** | NUnit y bUnit corriendo con el mismo `dotnet test` de siempre |
+| **Varias casas, una biblioteca** | La biblioteca de componentes del navegador sirve también para el escritorio |
+
+> ⚠️ **Advertencia:** tampoco es magia. En modo cliente la primera descarga pesa bastante más que una página estática, el catálogo de librerías de interfaces en JavaScript sigue siendo más grande que el de NuGet, y cuando hace falta un widget concreto del navegador acabas llamándolo por el puente de JavaScript del punto 11. Esto se aprende para decidir con criterio, no para fanatizarse.
+
+## 1.7. Blazor frente a Vue y Angular
+
+Antes de Blazor, cualquier interfaz de navegador moderna ya se hacía con tres nombres que te suenan: Vue, Angular y React. Blazor no juega en otra liga: juega en la misma, con una apuesta distinta sobre la mesa.
+
+Steve Sanderson, su autor, lo escribió en 2018: Blazor se inspira en los frameworks de página única más punteros del momento, React, Vue y Angular, y también en pilas de Microsoft como Razor Pages. O sea, el modelo de componentes no lo inventó Microsoft; lo adoptó y lo metió dentro de .NET.
+
+| | Vue | Angular | React | Blazor |
+|---|---|---|---|---|
+| **Quién lo creó** | Evan You, con la comunidad | Google | Meta (Facebook) | Microsoft |
+| **Año** | 2014 | 2010, como AngularJS | 2013 | 2018 |
+| **Lenguaje** | JavaScript y TypeScript | TypeScript | JavaScript y TypeScript | C# y Razor |
+| **Su componente vive en** | Un fichero `.vue` | Clase y plantilla separadas | Una función con JSX | Un fichero `.razor`, una clase .NET |
+| **Dónde corre** | En el navegador | En el navegador | En el navegador | En el servidor, en el navegador o en las dos |
+| **Se crea con** | npm y su CLI | npm y su CLI | npm y su CLI | La CLI de .NET, npm solo si quieres |
+
+Qué comparten, que importa si vienes de alguno de ellos:
+
+- **El modelo de componentes**: pantallas hechas de piezas anidadas y reutilizables
+- **Plantilla y estado**: lo que se ve depende de datos que cambian
+- **Repintado por comparación**: Vue y React comparan su DOM virtual; Blazor compara su árbol de render y solo toca lo que cambió (apartado 1.4)
+- **Un enrutador y componentes que se reutilizan**: las tres cosas grandes las llevan los cuatro
+
+Y en qué se diferencia de verdad:
+
+- **Lenguaje y stack**: C# y .NET en lugar de JavaScript y TypeScript, con los mismos tipos en cliente y servidor
+- **Dónde corre**: es el único de los cuatro que puede no mandar el programa al navegador y dejar la lógica en el servidor
+- **Código compartido sin API intermedia**: en modo servidor, la interfaz llama directamente a tus clases de siempre
+- **Herramientas**: la CLI de .NET y el IDE de .NET; la cadena de npm se usa si quieres, no porque te obliguen
+- **Varias casas con la misma pieza**: navegador, ventana de escritorio híbrido e incluso aplicaciones de dispositivo con la misma biblioteca
+- **Menos años de ecosistema**: Vue, Angular y React llevan una década más de librerías y comunidad; lo que no exista, se llama desde el punto 11
+
+📌 **Ejemplo real:** Instagram y Netflix están hechas con React. Los patrones que usan (componente con estado, listas con clave, flujo de datos en un solo sentido) son exactamente los que estás aprendiendo: cambia el lenguaje, el oficio es el mismo.
+
+> ⚠️ **Advertencia:** decir "Blazor sustituye a Vue" es tan cierto como decir que un furgón sustituye a un turismo: depende de qué lleves y por dónde vayas. Las cuatro opciones construyen componentes; lo que se decide aquí es con qué stack y en qué casa corre.
+
+> 💡 **Consejo:** la pregunta buena no es "¿Blazor o Vue?", es "¿en qué stack está mi equipo y dónde tiene que correr la interfaz?". Si la respuesta es .NET, Blazor te ahorra cambiar de lenguaje, de herramientas y hasta de forma de probar.
+
+## 1.8. Buenas prácticas
 
 - **Decisión en papel primero**: dibuja las tres casas y anota el motivo antes de crear el proyecto; un `dotnet new` elegido a la ligera arrastra a todos los compañeros
 - **El servidor sigue mandando**: la primera página, los ficheros y los datos salen de él, aunque la lógica corra en el navegador
@@ -296,15 +379,15 @@ flowchart TD
 - **Una responsabilidad por componente**: si una pieza hace tres cosas, son tres piezas que se pueden pintar y probar por separado
 - **La misma interfaz, un solo código**: cuando haya varias casas, comparte la biblioteca de componentes y deja que cada huésped aporte lo suyo
 
-## 01.7. Reto: arranca el cliente de Funkos y decide dónde corre
+## 1.9. Reto: arranca el cliente de Funkos y decide dónde corre
 
 > Crea el proyecto del cliente de Funkos, elige arquitectura y comprueba con tus propios ojos quién pinta cada cosa.
 
-### 01.7.1. Contexto
+### 1.9.1. Contexto
 
-**Paso 0:** en papel, dibuja las tres casas del apartado 01.2 con sus flechas de "qué viaja", elige una para tu cliente y anota el motivo en una frase. Para el resto necesitas el SDK de .NET 10 y la guía de comandos del punto 00.
+**Paso 0:** en papel, dibuja las tres casas del apartado 1.2 con sus flechas de "qué viaja", elige una para tu cliente y anota el motivo en una frase. Para el resto necesitas el SDK de .NET 10 y la guía de comandos del punto 00.
 
-### 01.7.2. Modelo de datos
+### 1.9.2. Modelo de datos
 
 | Propiedad | Tipo | Obligatorio |
 |-----------|------|:-----------:|
@@ -318,7 +401,7 @@ flowchart TD
 | `activo` | bool | Sí |
 | `esNovedad` | bool | Sí |
 
-### 01.7.3. Almacenamiento
+### 1.9.3. Almacenamiento
 
 Mientras decides arquitectura, el repositorio va en memoria dentro del propio proyecto: si la casa elegida es el cliente, no hay servidor detrás y la lista vive donde corre el programa.
 
@@ -339,12 +422,12 @@ public static class RepositorioFunkos
 
 Rellena la lista con tres figuras de modo que haya una activa y novedad, una activa sin novedad y una dada de baja: te servirá para las pintadas de los próximos puntos.
 
-### 01.7.4. Retos
+### 1.9.4. Retos
 
 1. **En papel primero:** con la elección de la fase 0 delante, escribe en el README del proyecto qué casa has elegido y qué viaja por la red en ella
 2. Crea la solución y el proyecto con la plantilla `blazor`, poniendo en `-int` el modo que corresponde a tu elección
 3. Ejecútalo con `dotnet run --project` y abre la portada que trae la plantilla; comprueba con **F12** que la petición de la página responde **200**
-4. En la pestaña **Network**, identifica los dos indicadores del truco del punto 01.4: la conexión **WS** si la lógica vive en el servidor, o los ficheros `.dll` si vive en el navegador; anota cuál aparece
+4. En la pestaña **Network**, identifica los dos indicadores del truco del apartado 1.4: la conexión **WS** si la lógica vive en el servidor, o los ficheros `.dll` si vive en el navegador; anota cuál aparece
 5. Crea la página `/funkos` con `@page "/funkos"` que pinte tus tres figuras del repositorio en memoria, y comprueba con **F12** que al pulsar un botón de la página no se genera ninguna petición nueva en **Network**
 6. Comprueba que la portada sigue respondiendo **200** tras el cambio y que no hay errores en la consola del navegador
 
@@ -363,7 +446,7 @@ Rellena la lista con tres figuras de modo que haya una activa y novedad, una act
 | **Las tres casas** | Servidor, cliente e híbrido: la casa decide lo que viaja y quién paga |
 | **Redirección de ejecución** | El servidor devuelve un documento terminado o devuelve un proceso vivo |
 | **Ciclo de una petición** | Recibido, renderizado, enviado y vuelta a pintar, en las cuatro fases |
-| **Elección** | Se decide por quién paga el coste, con la tabla y el diagrama del 01.5 |
+| **Elección** | Se decide por quién paga el coste, con la tabla y el diagrama del apartado 1.5 |
 | **Comprobado** | Arquitectura elegida y anotada en el README; la lista se pinta sin peticiones nuevas en **Network**; la portada responde **200** |
 
 **¿Qué viene después?**

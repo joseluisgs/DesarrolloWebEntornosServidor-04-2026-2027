@@ -1,20 +1,20 @@
-- [04. Componentes reutilizables y comunicación entre componentes](#04-componentes-reutilizables-y-comunicación-entre-componentes)
-  - [04.1. Composición: una interfaz hecha de piezas](#041-composición-una-interfaz-hecha-de-piezas)
-  - [04.2. Propiedades: los datos que entran del padre](#042-propiedades-los-datos-que-entran-del-padre)
-  - [04.3. Eventos: los avisos que suben al padre](#043-eventos-los-avisos-que-suben-al-padre)
-  - [04.4. Huecos de contenido: plantillas de render](#044-huecos-de-contenido-plantillas-de-render)
-  - [04.5. Reglas de la relación padre e hijo](#045-reglas-de-la-relación-padre-e-hijo)
-  - [04.6. Claves y componentes dinámicos](#046-claves-y-componentes-dinámicos)
-  - [04.7. Estilos aislados por componente](#047-estilos-aislados-por-componente)
-  - [04.8. Buenas prácticas](#048-buenas-prácticas)
-  - [04.9. Reto: monta el catálogo de Funkos que se habla entre piezas](#049-reto-monta-el-catálogo-de-funkos-que-se-habla-entre-piezas)
-    - [04.9.1. Contexto](#0491-contexto)
-    - [04.9.2. Modelo de datos](#0492-modelo-de-datos)
-    - [04.9.3. Retos](#0493-retos)
+- [4. Componentes reutilizables y comunicación entre componentes](#4-componentes-reutilizables-y-comunicación-entre-componentes)
+  - [4.1. Composición: una interfaz hecha de piezas](#41-composición-una-interfaz-hecha-de-piezas)
+  - [4.2. Propiedades: los datos que entran del padre](#42-propiedades-los-datos-que-entran-del-padre)
+  - [4.3. Eventos: los avisos que suben al padre](#43-eventos-los-avisos-que-suben-al-padre)
+  - [4.4. Huecos de contenido: plantillas de render](#44-huecos-de-contenido-plantillas-de-render)
+  - [4.5. Reglas de la relación padre e hijo](#45-reglas-de-la-relación-padre-e-hijo)
+  - [4.6. Claves y componentes dinámicos](#46-claves-y-componentes-dinámicos)
+  - [4.7. Estilos aislados por componente](#47-estilos-aislados-por-componente)
+  - [4.8. Buenas prácticas](#48-buenas-prácticas)
+  - [4.9. Reto: monta el catálogo de Funkos que se habla entre piezas](#49-reto-monta-el-catálogo-de-funkos-que-se-habla-entre-piezas)
+    - [4.9.1. Contexto](#491-contexto)
+    - [4.9.2. Modelo de datos](#492-modelo-de-datos)
+    - [4.9.3. Retos](#493-retos)
 
 
 
-# 04. Componentes reutilizables y comunicación entre componentes
+# 4. Componentes reutilizables y comunicación entre componentes
 
 > 💡 **Punto de partida:** Abres Discord y ves cuatro zonas a la vez: la barra de servidores, la lista de canales, los mensajes y el panel de usuarios. Ninguna de las cuatro se entera de lo que pasa en las otras, y sin embargo la pantalla funciona como una sola. Esa convivencia no es magia: es un padre que baja datos y unos hijos que suben avisos. En este punto aprendes el idioma completo en el que se hablan las piezas de una interfaz.
 
@@ -30,9 +30,9 @@ En este punto aprenderás a componer pantallas con piezas, a pasar datos al hijo
 
 > 📝 **Nota:** seguimos con ProductosApp: el catálogo que montabas con una lista pasa a ser una pantalla compuesta, con su listado, su tarjeta y su panel de detalle.
 
-## 04.1. Composición: una interfaz hecha de piezas
+## 4.1. Composición: una interfaz hecha de piezas
 
-Una pantalla no se escribe de un tirón: se monta. El componente principal (el padre) contiene a otros (los hijos), y cada hijo puede contener a los suyos. El resultado es un árbol donde cada pieza tiene su función y su nombre.
+Una pantalla no se escribe de un tirón: se monta. El componente principal (el padre) contiene a otros (los hijos), y cada hijo puede contener a los suyos. El resultado es un árbol donde cada pieza tiene su función y su nombre. Y en cuanto hay dos piezas en pantalla aparece la pregunta de este punto: ¿cómo se hablan?
 
 ```razor
 @* Pages/Catalogo.razor: la página es el padre de todo *@
@@ -77,9 +77,9 @@ graph TD
 
 > 💡 **Consejo:** piensa la pantalla como un organigrama, no como un párrafo largo. Si no sabes nombrar a una pieza, todavía no sabes qué hace: nómbrala y tendrás su fichero.
 
-## 04.2. Propiedades: los datos que entran del padre
+## 4.2. Propiedades: los datos que entran del padre
 
-Para que el padre le pase datos al hijo basta con que el hijo exponga propiedades con `[Parameter]`. El padre las escribe como si fueran atributos del HTML, y Blazor hace de traductor entre esa etiqueta y la propiedad de C#.
+¿Cómo llega a una pieza lo que decide otra? Para eso el padre le pasa datos al hijo: basta con que el hijo exponga propiedades con `[Parameter]`. El padre las escribe como si fueran atributos del HTML, y Blazor hace de traductor entre esa etiqueta y la propiedad de C#.
 
 ```razor
 @* Components/TarjetaProducto.razor: lo que el hijo está dispuesto a recibir *@
@@ -114,7 +114,7 @@ El nombre del atributo tiene que ser exactamente el de la propiedad: si escribis
 
 > 💡 **Consejo:** trata los parámetros como la configuración de la pieza: mientras más cortos y de solo lectura, mejor. Si le pasas cinco parámetros, casi siempre lo que debes pasar es un solo objeto.
 
-## 04.3. Eventos: los avisos que suben al padre
+## 4.3. Eventos: los avisos que suben al padre
 
 El hijo no manda en la pantalla, avisa. Para eso tiene los eventos: propiedades de tipo `EventCallback` que el padre rellena con un método suyo. Cuando la pieza hijo ejecuta el callback, está llamando al padre sin importarse cómo se llama ni qué tiene dentro.
 
@@ -171,7 +171,7 @@ sequenceDiagram
 
 > ⚠️ **Advertencia:** el hijo nunca debe tocar el estado del padre: solo ejecuta el callback que le pasaron. Si necesitas que el padre haga algo, le dices que lo haga; el que decide siempre es el de arriba.
 
-## 04.4. Huecos de contenido: plantillas de render
+## 4.4. Huecos de contenido: plantillas de render
 
 A veces el hijo no recibe datos, recibe contenido escrito por otro. Para eso están los huecos (`RenderFragment`): trozos de plantilla que el padre escribe y que el hijo pinta en su sitio.
 
@@ -211,7 +211,7 @@ El nombre `ChildContent` es convención y por eso se escribe como contenido norm
 
 > 💡 **Consejo:** un hueco con nombre propio (`ChildContent`) basta en el 90 % de los casos. Si tu componente necesita tres huecos diferentes, probablemente son dos componentes.
 
-## 04.5. Reglas de la relación padre e hijo
+## 4.5. Reglas de la relación padre e hijo
 
 La relación tiene una dirección fija, y conocerla ahorra media hora de depuración: los datos bajan como parámetros y los avisos suben como eventos. Nada más cruza la línea.
 
@@ -240,9 +240,9 @@ graph LR
 
 > 💡 **Consejo:** si estás dudando de quién debe guardar un dato, ponlo donde se usa de verdad. Casi siempre el estado de la pantalla es del padre, y el hijo solo pinta lo que le dan.
 
-## 04.6. Claves y componentes dinámicos
+## 4.6. Claves y componentes dinámicos
 
-Cuando una lista cambia (se ordena, se filtra, se añade), Blazor necesita saber qué elemento es cuál para no llevarse el estado de una fila a otra. Eso se lo dice la clave con `@key`. Y cuando la pieza que hay que montar no se sabe hasta que se ejecuta, se usa el componente dinámico.
+Cuando una lista cambia (se ordena, se filtra, se añade), Blazor necesita saber qué elemento es cuál para no llevarse el estado de una fila a otra. Eso se lo dice la clave con `@key`. ¿Alguna vez te has quedado el texto de una fila en otra tras reordenar? Casi nunca es un fallo del navegador: es una lista sin clave. Y cuando la pieza que hay que montar no se sabe hasta que se ejecuta, se usa el componente dinámico.
 
 ```razor
 @* Sin clave, el estado sigue a la posición; con clave, sigue al elemento *@
@@ -286,7 +286,7 @@ graph TD
 
 > ⚠️ **Advertencia:** si ordenas una lista de piezas con estado interno (desplegables, favoritos, campos con texto) y no pones `@key`, verás el estado cambiar de sitio al reordenar. Es un efecto raro de ver y fácil de arreglar: una clave por elemento.
 
-## 04.7. Estilos aislados por componente
+## 4.7. Estilos aislados por componente
 
 Cada pieza puede traer su propia hoja de estilos, en un fichero `.razor.css` junto a su plantilla. Al compilar, el proyecto los junta todos en un único fichero de estilos de componentes y añade a cada regla un marcador de alcance, de modo que lo tuyo no se cuela en lo ajeno.
 
@@ -322,7 +322,7 @@ El enlace al fichero juntado ya viene en la carcasa de la aplicación, en `App.r
 
 > 💡 **Consejo:** estilos junto a su pieza y nombres de clase cortos y suyos. Si te encuentras escribiendo selectores que empiezan por el nombre de otra pieza, estás acoplando lo que iba separado.
 
-## 04.8. Buenas prácticas
+## 4.8. Buenas prácticas
 
 - **Baja con datos, sube con avisos**: `EventCallback` hacia arriba, `[Parameter]` hacia abajo, y nada más cruza
 - **Parámetros de solo lectura**: el hijo lee lo que recibe; para cambiarlo, avisa al padre
@@ -331,15 +331,15 @@ El enlace al fichero juntado ya viene en la carcasa de la aplicación, en `App.r
 - **Estilos junto a su pieza**: `.razor.css` con alcance propio, `::deep` solo cuando haga falta
 - **Nómbralo antes de escribirlo**: si una pieza no tiene nombre claro, todavía no tiene diseño
 
-## 04.9. Reto: monta el catálogo de Funkos que se habla entre piezas
+## 4.9. Reto: monta el catálogo de Funkos que se habla entre piezas
 
 > Compón tu cliente con listado, tarjeta y panel de detalle: los datos bajan, los avisos suben, cada pieza lleva sus estilos y su clave, y nada de eso se paga con recargas.
 
-### 04.9.1. Contexto
+### 4.9.1. Contexto
 
 **Paso 0:** en papel, dibuja el árbol de tu pantalla (pantalla, listado, tarjeta, panel) y anota en cada flecha qué dato baja y qué aviso sube. El repositorio en memoria del punto 01 sigue siendo la fuente.
 
-### 04.9.2. Modelo de datos
+### 4.9.2. Modelo de datos
 
 | Propiedad | Tipo | Obligatorio |
 |-----------|------|:-----------:|
@@ -353,7 +353,7 @@ El enlace al fichero juntado ya viene en la carcasa de la aplicación, en `App.r
 | `activo` | bool | Sí |
 | `esNovedad` | bool | Sí |
 
-### 04.9.3. Retos
+### 4.9.3. Retos
 
 1. **En papel primero:** termina el árbol con sus flechas de "dato que baja" y "aviso que sube"; ese dibujo es lo que se pega en el README
 2. Crea `Components/TarjetaFunko.razor` con `[Parameter, EditorRequired]` de la figura y una propiedad de evento `EventCallback<Funko> OnVerFicha`

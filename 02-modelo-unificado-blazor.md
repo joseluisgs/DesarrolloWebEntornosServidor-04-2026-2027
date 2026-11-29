@@ -1,18 +1,18 @@
-- [02. Del Razor al componente: el modelo unificado de Blazor en .NET 10](#02-del-razor-al-componente-el-modelo-unificado-de-blazor-en-net-10)
-  - [02.1. Razor en páginas y controladores frente a Razor en componentes](#021-razor-en-páginas-y-controladores-frente-a-razor-en-componentes)
-  - [02.2. El modelo unificado: un solo proyecto, varios modos](#022-el-modelo-unificado-un-solo-proyecto-varios-modos)
-  - [02.3. Modalidades de interactividad por página y por componente](#023-modalidades-de-interactividad-por-página-y-por-componente)
-  - [02.4. Qué cambia en el proyecto: arranque, prerender y scripts](#024-qué-cambia-en-el-proyecto-arranque-prerender-y-scripts)
-  - [02.5. Cuándo elegir cada modo](#025-cuándo-elegir-cada-modo)
-  - [02.6. Buenas prácticas](#026-buenas-prácticas)
-  - [02.7. Reto: monta tu cliente de Funkos en el modelo unificado](#027-reto-monta-tu-cliente-de-funkos-en-el-modelo-unificado)
-    - [02.7.1. Contexto](#0271-contexto)
-    - [02.7.2. Decisiones de modo](#0272-decisiones-de-modo)
-    - [02.7.3. Retos](#0273-retos)
+- [2. Del Razor al componente: el modelo unificado de Blazor en .NET 10](#2-del-razor-al-componente-el-modelo-unificado-de-blazor-en-net-10)
+  - [2.1. Razor en páginas y controladores frente a Razor en componentes](#21-razor-en-páginas-y-controladores-frente-a-razor-en-componentes)
+  - [2.2. El modelo unificado: un solo proyecto, varios modos](#22-el-modelo-unificado-un-solo-proyecto-varios-modos)
+  - [2.3. Modalidades de interactividad por página y por componente](#23-modalidades-de-interactividad-por-página-y-por-componente)
+  - [2.4. Qué cambia en el proyecto: arranque, prerender y scripts](#24-qué-cambia-en-el-proyecto-arranque-prerender-y-scripts)
+  - [2.5. Cuándo elegir cada modo](#25-cuándo-elegir-cada-modo)
+  - [2.6. Buenas prácticas](#26-buenas-prácticas)
+  - [2.7. Reto: monta tu cliente de Funkos en el modelo unificado](#27-reto-monta-tu-cliente-de-funkos-en-el-modelo-unificado)
+    - [2.7.1. Contexto](#271-contexto)
+    - [2.7.2. Decisiones de modo](#272-decisiones-de-modo)
+    - [2.7.3. Retos](#273-retos)
 
 
 
-# 02. Del Razor al componente: el modelo unificado de Blazor en .NET 10
+# 2. Del Razor al componente: el modelo unificado de Blazor en .NET 10
 
 > 💡 **Punto de partida:** Cuando reservas un vuelo en Ryanair, la página de búsqueda se pinta y no se mueve más; el asistente de pago, en cambio, reacciona a cada paso sin despegar el cursor de la pantalla. Son dos pantallas de la misma web con dos niveles de vida distintos. En .NET 10 eso no se resuelve con dos proyectos, sino con una sola aplicación que decide página a página. En este punto ves cómo el Razor que ya conoces acaba en componentes y cómo el modelo unificado reparte los modos.
 
@@ -24,11 +24,11 @@ En este punto aprenderás a distinguir el Razor de páginas y controladores del 
 - Nombrar los cuatro modos de render y decir qué hace cada uno
 - Poner `@rendermode` en una página y en el uso de un componente
 - Reconocer el arranque de una Blazor Web App y el papel del script de Blazor
-- Elegir modo para una pantalla concreta con la tabla del 02.5
+- Elegir modo para una pantalla concreta con la tabla del apartado 2.5
 
 > 📝 **Nota:** el lenguaje no cambia: las mismas expresiones `@if` y `@foreach` que escribiste en la unidad anterior siguen sirviendo. Lo que cambia es dónde vive el fichero y quién lo ejecuta.
 
-## 02.1. Razor en páginas y controladores frente a Razor en componentes
+## 2.1. Razor en páginas y controladores frente a Razor en componentes
 
 El Razor es un lenguaje de plantillas que mezcla HTML con C#, y ese mismo lenguaje se usa en tres sitios distintos. En la unidad anterior lo usaste detrás de una petición: llega el navegador, el servidor ejecuta y devuelve la respuesta. El componente no funciona así: no hay petición detrás, hay estado.
 
@@ -96,7 +96,7 @@ graph LR
 
 > 💡 **Consejo:** no hay que reaprender Razor. Si sabes escribir `@foreach` con su llave y su condición dentro, sabes escribir componentes; lo nuevo es la clase que hay detrás y su ciclo de vida.
 
-## 02.2. El modelo unificado: un solo proyecto, varios modos
+## 2.2. El modelo unificado: un solo proyecto, varios modos
 
 Antes de .NET 8 hacían falta proyectos distintos según dónde corriera la lógica: uno de Blazor Server, otro de Blazor WebAssembly. Desde .NET 8 hay un solo tipo de proyecto, la Blazor Web App, y en .NET 10 sigue siendo el único: dentro decides, pantalla a pantalla, dónde se ejecuta cada cosa.
 
@@ -132,7 +132,7 @@ graph TD
 
 > 💡 **Consejo:** la plantilla arranca en modo servidor (`-int Server` es el valor por defecto) porque es el que menos pesa al cargar; cambiar de opinión después es cuestión de mover etiquetas, no de rehacer el proyecto.
 
-## 02.3. Modalidades de interactividad por página y por componente
+## 2.3. Modalidades de interactividad por página y por componente
 
 La etiqueta que enciende una pantalla es `@rendermode`. Puede ir en la página entera o en el uso de un componente suelto, y esa es la única diferencia entre las dos formas.
 
@@ -172,7 +172,7 @@ Y cuando el modo afecta solo a una pieza, la etiqueta va en el uso del component
 
 > 💡 **Consejo:** la etiqueta no cambia el componente, cambia dónde corre. Por eso conviene escribir componentes sin preguntarse el modo y decidirlo después, en la página que los monta.
 
-## 02.4. Qué cambia en el proyecto: arranque, prerender y scripts
+## 2.4. Qué cambia en el proyecto: arranque, prerender y scripts
 
 Frente a un proyecto Razor Pages de la unidad anterior, la Blazor Web App cambia en tres sitios: el arranque de servicios, el HTML que recibe el navegador y lo que ocurre entre los dos.
 
@@ -244,7 +244,7 @@ En .NET 10 hay dos novedades que conviene conocer desde ya. La primera: el scrip
 
 📌 **Ejemplo real:** Pinterest. La rejilla de imágenes se ve enseguida porque el servidor la pinta al primer envío, y a los pocos segundos ya reacciona a tus clics: los dos tiempos del prerender conviviendo en la misma pantalla.
 
-## 02.5. Cuándo elegir cada modo
+## 2.5. Cuándo elegir cada modo
 
 Elegir modo es responder a tres preguntas: ¿la pantalla reacciona al usuario?, ¿cuántos usuarios a la vez?, ¿quién tiene que pagar la carga? Con esa conversación sobre la mesa, la tabla se lee sola.
 
@@ -277,7 +277,7 @@ flowchart TD
 
 📌 **Ejemplo real:** Amazon. La página de producto basta con pintarla (estático sirve), mientras que el carrito y el selector de variantes sí que necesitan responder a cada cambio: mismo sitio, decisiones distintas pantalla a pantalla.
 
-## 02.6. Buenas prácticas
+## 2.6. Buenas prácticas
 
 - **Empieza estático**: toda pantalla nace sin `@rendermode`; la interactividad se enciende cuando se demuestra que hace falta
 - **El modo se decide donde se monta**: escribe componentes ajenos al modo y pon la etiqueta en la página que los usa
@@ -285,15 +285,15 @@ flowchart TD
 - **Un solo proyecto, varios modos**: no crees una app por cada arquitectura; la convivencia es el modelo unificado
 - **Mira el HTML antes de dudar**: con **F12** compruebas si la página trae el script y si el modo esperado arrancó
 
-## 02.7. Reto: monta tu cliente de Funkos en el modelo unificado
+## 2.7. Reto: monta tu cliente de Funkos en el modelo unificado
 
 > Reparte los modos de tu cliente pantalla a pantalla, arráncalo con la plantilla de .NET 10 y comprueba en el navegador qué llega antes y qué se enciende después.
 
-### 02.7.1. Contexto
+### 2.7.1. Contexto
 
-**Paso 0:** en papel, lista las pantallas de tu cliente (portada, listado, ficha, alta y búsqueda) y marca con la tabla del 02.5 cuál necesita responder al usuario y cuál basta con pintar. Después necesitas el SDK de .NET 10 y la guía del punto 00.
+**Paso 0:** en papel, lista las pantallas de tu cliente (portada, listado, ficha, alta y búsqueda) y marca con la tabla del apartado 2.5 cuál necesita responder al usuario y cuál basta con pintar. Después necesitas el SDK de .NET 10 y la guía del punto 00.
 
-### 02.7.2. Decisiones de modo
+### 2.7.2. Decisiones de modo
 
 | Pantalla | ¿Responde al usuario? | Modo elegido | Motivo |
 |---|---|---|---|
@@ -305,7 +305,7 @@ flowchart TD
 
 Rellena la tabla antes de tocar el teclado: el motivo de la última columna es lo que se lleva al README.
 
-### 02.7.3. Retos
+### 2.7.3. Retos
 
 1. **En papel primero:** termina la tabla de decisiones y comprueba que cada modo está justificado con una frase, no con un "porque sí"
 2. Crea la solución y el proyecto con `dotnet new blazor`, poniendo en `-int` el modo que más pantallas hayas marcado; comprueba en el `.csproj` que el proyecto sale en `net10.0`

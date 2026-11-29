@@ -1,17 +1,17 @@
-- [05. Enlazado de datos y eventos: modificación dinámica de la interfaz](#05-enlazado-de-datos-y-eventos-modificación-dinámica-de-la-interfaz)
-  - [05.1. Enlazado en un sentido y en dos sentidos](#051-enlazado-en-un-sentido-y-en-dos-sentidos)
-  - [05.2. Eventos del navegador y sus manejadores](#052-eventos-del-navegador-y-sus-manejadores)
-  - [05.3. Modificación dinámica de la estructura](#053-modificación-dinámica-de-la-estructura)
-  - [05.4. Expresiones C# en la plantilla](#054-expresiones-c-en-la-plantilla)
-  - [05.5. Buenas prácticas](#055-buenas-prácticas)
-  - [05.6. Reto: busca y etiqueta en vivo tus figuras de Funkos](#056-reto-busca-y-etiqueta-en-vivo-tus-figuras-de-funkos)
-    - [05.6.1. Contexto](#0561-contexto)
-    - [05.6.2. Modelo de datos](#0562-modelo-de-datos)
-    - [05.6.3. Retos](#0563-retos)
+- [5. Enlazado de datos y eventos: modificación dinámica de la interfaz](#5-enlazado-de-datos-y-eventos-modificación-dinámica-de-la-interfaz)
+  - [5.1. Enlazado en un sentido y en dos sentidos](#51-enlazado-en-un-sentido-y-en-dos-sentidos)
+  - [5.2. Eventos del navegador y sus manejadores](#52-eventos-del-navegador-y-sus-manejadores)
+  - [5.3. Modificación dinámica de la estructura](#53-modificación-dinámica-de-la-estructura)
+  - [5.4. Expresiones C# en la plantilla](#54-expresiones-c-en-la-plantilla)
+  - [5.5. Buenas prácticas](#55-buenas-prácticas)
+  - [5.6. Reto: busca y etiqueta en vivo tus figuras de Funkos](#56-reto-busca-y-etiqueta-en-vivo-tus-figuras-de-funkos)
+    - [5.6.1. Contexto](#561-contexto)
+    - [5.6.2. Modelo de datos](#562-modelo-de-datos)
+    - [5.6.3. Retos](#563-retos)
 
 
 
-# 05. Enlazado de datos y eventos: modificación dinámica de la interfaz
+# 5. Enlazado de datos y eventos: modificación dinámica de la interfaz
 
 > 💡 **Punto de partida:** Escribes en el buscador de YouTube y el listado se afina con cada letra, sin que salgas del campo ni esperes a pulsar nada. Ese "mientras escribes, ya cambia" es la pantalla de la que vive esta unidad: los datos se escriben en el campo y la lista reacciona a su lado. En este punto aprendes los tres mecanismos que hacen eso posible: el enlazado de datos, los eventos del navegador y la estructura que entra y sale del DOM.
 
@@ -27,9 +27,9 @@ En este punto aprenderás a enlazar datos en un sentido y en dos, a manejar los 
 
 > 📝 **Nota:** seguimos con ProductosApp: el buscador, los filtros y las etiquetas de este punto trabajan sobre la misma lista de productos del catálogo.
 
-## 05.1. Enlazado en un sentido y en dos sentidos
+## 5.1. Enlazado en un sentido y en dos sentidos
 
-Enlazar es conectar un dato de C# con la vista. En un solo sentido, el dato manda y la vista lo refleja: si cambia el dato, cambia lo que se ve. En dos sentidos, la corriente vuelve: lo que se teclea en el campo acaba en el dato, sin escribir un manejador a mano.
+Enlazar es conectar un dato de C# con la vista. En un solo sentido, el dato manda y la vista lo refleja: si cambia el dato, cambia lo que se ve. En dos sentidos, la corriente vuelve: lo que se teclea en el campo acaba en el dato, sin escribir un manejador a mano. La pregunta de este punto es cuándo vuelve la corriente: ¿al terminar de teclear o al salir del campo?
 
 ```razor
 @* Un solo sentido: el dato manda, la vista refleja *@
@@ -66,7 +66,7 @@ graph LR
 
 > 💡 **Consejo:** enlazar no es validar. `@bind` guarda lo que sea que llegue del campo; decidir si eso es válido o no es labor del punto 10, que es donde se separa lo que el usuario teclea de lo que la aplicación acepta.
 
-## 05.2. Eventos del navegador y sus manejadores
+## 5.2. Eventos del navegador y sus manejadores
 
 Detrás de cada `@on...` hay un evento real del navegador y un método tuyo al otro lado. El tipo de argumento que recibe el manejador depende del evento: el ratón manda sus coordenadas, el teclado manda la tecla y el cambio manda el valor nuevo.
 
@@ -93,7 +93,18 @@ Detrás de cada `@on...` hay un evento real del navegador y un método tuyo al o
 }
 ```
 
-Este ejemplo escribe a mano lo que el `@bind` del apartado anterior hace solo: sirve para que veas el mecanismo, no para que lo prefieras. Cuando el manejador espera algo lento (una red, un fichero), se declara asíncrono y devuelve `Task`.
+Este ejemplo escribe a mano lo que el `@bind` del apartado anterior hace solo: sirve para que veas el mecanismo, no para que lo prefieras. Cuando el manejador espera algo lento (una red, un fichero), se declara asíncrono y devuelve `Task`, y en la plantilla se enlaza igual que un método normal.
+
+```csharp
+// El manejador que espera: devuelve Task y se marca async
+private async Task Guardar()
+{
+    await Repositorio.GuardarAsync(borrador);
+    ultimoGuardado = DateTime.Now;
+}
+```
+
+La plantilla no distingue: `<button @onclick="Guardar">Guardar</button>` funciona igual con un `void` que con un `Task`.
 
 ```mermaid
 graph LR
@@ -124,9 +135,9 @@ graph LR
 
 > 💡 **Consejo:** si el manejador hace dos cosas distintas, probablemente son dos manejadores: el nombre del evento debe decir qué pasa, no cómo se hace.
 
-## 05.3. Modificación dinámica de la estructura
+## 5.3. Modificación dinámica de la estructura
 
-Enlazar cambia valores; a veces hay que cambiar la propia pantalla: que aparezca un aviso, que desaparezca una fila, que un listado crezca. En un componente, la estructura se modifica con las mismas estructuras de control de siempre: `@if` decide qué trozos existen y `@foreach` cuántas copias.
+Enlazar cambia valores; a veces hay que cambiar la propia pantalla: que aparezca un aviso, que desaparezca una fila, que un listado crezca. ¿Y repinta el navegador la página entera cuando eso pasa? No: en un componente, la estructura se modifica con las mismas estructuras de control de siempre, `@if` decide qué trozos existen y `@foreach` cuántas copias.
 
 ```razor
 @* Estructura que crece y mengua con los datos *@
@@ -193,9 +204,9 @@ graph TD
 
 > 💡 **Consejo:** la estructura es una función de los datos. Si tienes un `@if` para cada combinación de estados, casi seguro que te falta un dato que resuma los casos.
 
-## 05.4. Expresiones C# en la plantilla
+## 5.4. Expresiones C# en la plantilla
 
-Dentro de la plantilla no solo se escriben valores: se puede calcular. Una expresión se evalúa en cada pintada, con los datos actuales de la pieza, y su resultado es lo que llega al marcado.
+Dentro de la plantilla no solo se escriben valores: se puede calcular. Una expresión se evalúa en cada pintada, con los datos actuales de la pieza, y su resultado es lo que llega al marcado. ¿Y hasta dónde se puede calcular aquí? Hasta donde quepa en una línea; lo que crece, se sube a `@code`, que es lo que dice el final del apartado.
 
 ```razor
 @* Expresiones que se resuelven en cada pintada *@
@@ -226,7 +237,7 @@ La regla para no perderse es de extensión: lo que cabe en una línea se queda e
 
 > 💡 **Consejo:** si una expresión te sale con dos llaves y una condición, ya es una propiedad con nombre: ponla en `@code` y la plantilla se agradece.
 
-## 05.5. Buenas prácticas
+## 5.5. Buenas prácticas
 
 - **Lectura con expresión, escritura con `@bind`**: lo que solo se ve, se calcula; lo que el usuario rellena, se enlaza
 - **Un solo dueño de cada dato**: el campo enlaza con la propiedad de quien decide, no con una copia
@@ -235,15 +246,15 @@ La regla para no perderse es de extensión: lo que cabe en una línea se queda e
 - **Expresiones cortas**: más de dos líneas en la plantilla, propiedad computada en `@code`
 - **Enlazar no es validar**: lo que entra por un campo, se verifica en el punto 10
 
-## 05.6. Reto: busca y etiqueta en vivo tus figuras de Funkos
+## 5.6. Reto: busca y etiqueta en vivo tus figuras de Funkos
 
 > Monta un buscador que afine con cada tecla, un listado que crezca y mengue con etiquetas y los cálculos del catálogo escritos en la propia plantilla, y comprueba que nada de eso dispara una recarga.
 
-### 05.6.1. Contexto
+### 5.6.1. Contexto
 
 **Paso 0:** en papel, dibuja la pantalla de búsqueda: el campo, el listado de resultados, el contador y la zona de etiquetas; anota al lado de cada zona qué dato se enlaza y qué evento la mueve. La fuente sigue siendo el repositorio en memoria del punto 01.
 
-### 05.6.2. Modelo de datos
+### 5.6.2. Modelo de datos
 
 | Propiedad | Tipo | Obligatorio |
 |-----------|------|:-----------:|
@@ -257,13 +268,13 @@ La regla para no perderse es de extensión: lo que cabe en una línea se queda e
 | `activo` | bool | Sí |
 | `esNovedad` | bool | Sí |
 
-### 05.6.3. Retos
+### 5.6.3. Retos
 
 1. **En papel primero:** termina el dibujo de la pantalla con sus enlaces de dato y sus eventos; eso es lo que se lleva al README
 2. Crea en la página `/funkos` un campo de búsqueda con `@bind` y `@bind:event="oninput"` que filtre el listado mientras se teclea; comprueba con **F12** que con cada tecla no se genera ninguna petición de documento nueva
 3. Quita un momento `@bind:event="oninput"` y comprueba que el filtrado se queda esperando a salir del campo; devuélvelo y anota la diferencia en el README
 4. Añade un `select` de categoría con `@bind` a secas, para que actualice en su evento de cambio, y comprueba que el listado reacciona al elegir
-5. Monta la zona de etiquetas del apartado 05.3 con su `@key`, su botón de quitar por referencia y la aparición del mensaje vacío con `@if`; añade un `@onkeydown` que añada con la tecla Intro
+5. Monta la zona de etiquetas del apartado 5.3 con su `@key`, su botón de quitar por referencia y la aparición del mensaje vacío con `@if`; añade un `@onkeydown` que añada con la tecla Intro
 6. Escribe en la plantilla el contador `N de M figuras` y el total del precio de las figuras visibles con expresiones `@` y `Sum`; comprueba que cambian solos al filtrar
 7. Comprueba que la página responde **200** y que la consola del navegador está sin errores
 

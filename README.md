@@ -13,6 +13,7 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 3.  [Anatomía de un componente: plantilla, estado y comportamiento](03-anatomia-del-componente.md)
 4.  [Componentes reutilizables y comunicación entre componentes](04-componentes-reutilizables.md)
 5.  [Enlazado de datos y eventos: modificación dinámica de la interfaz](05-enlazado-datos-eventos.md)
+6.  [Enrutamiento, maquetas y navegación](06-enrutamiento-maquetas-navegacion.md)
 
 
 ## Proyecto integrador
