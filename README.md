@@ -21,6 +21,7 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 11. [Interoperabilidad con JavaScript](11-interoperabilidad-javascript.md)
 12. [Comunicación multinivel y estado centralizado](12-estado-multinivel-store.md)
 13. [Servicios y repositorios de terceros en la interfaz](13-terceros-en-la-interfaz.md)
+14. [Aplicaciones híbridas y mashups: la misma interfaz en varios huéspedes](14-hibridos-mashups-huespedes.md)
 
 
 ## Proyecto integrador
