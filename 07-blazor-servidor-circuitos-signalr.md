@@ -50,6 +50,35 @@ sequenceDiagram
 
 La consecuencia práctica es doble. Para el usuario, la página responde al instante sin recargas; para ti, el punto de parada del depurador funciona igual que en cualquier aplicación de servidor, porque ahí es donde corre el código.
 
+El modo servidor se enciende en dos sitios. El primero es la propia pieza: con `@rendermode InteractiveServer` le dices a Blazor dónde quiere vivir.
+
+```razor
+@* Pages/Contador.razor: la página que vive en el servidor *@
+@page "/contador"
+@rendermode InteractiveServer
+
+<button class="btn btn-primary" @onclick="Sumar">Sumar</button>
+<p role="status">Llevas @total pulsaciones</p>
+
+@code {
+    private int total;
+
+    private void Sumar() => total++;
+}
+```
+
+El segundo es el arranque, donde se registran los componentes interactivos y se declara el modo de render que van a usar:
+
+```csharp
+// Program.cs: aquí se enciende el modo servidor
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+// ... y aquí se le dice a la aplicación que los sirva así
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
+```
+
 | | Lo que corre en el navegador | Lo que corre en el servidor |
 |---|---|---|
 | **Tu código C#** | No | Sí, todo |
@@ -145,7 +174,18 @@ sequenceDiagram
     end
 ```
 
-La plantilla de .NET 10 ya trae montado el aviso: el componente `ReconnectModal.razor` aparece mientras el marco intenta reconectar y se retira cuando vuelve. Lo que no trae de serie es memoria extra: **recargar la página (F5) siempre es un circuito nuevo**.
+La plantilla de .NET 10 ya trae montado el aviso: el componente `ReconnectModal.razor` aparece mientras el marco intenta reconectar y se retira cuando vuelve. Está colgado en la maqueta, sin que tú hagas nada:
+
+```razor
+@* App.razor: el aviso de reconexión viene de serie *@
+<body>
+    <Routes />
+    <ReconnectModal />
+    <script src="_framework/blazor.web.js"></script>
+</body>
+```
+
+Lo que no trae de serie es memoria extra: **recargar la página (F5) siempre es un circuito nuevo**.
 
 | Situación | ¿Sobrevive? |
 |---|---|
@@ -173,6 +213,23 @@ Cuando algo falla en este modo, casi siempre es una de estas cuatro. La tabla es
 ## 7.5. Coste y límites del modo servidor
 
 Cada circuito abierto ocupa memoria en el servidor mientras dure, y mientras dure, también mantiene un hilo de conversación con el navegador. Esa es la factura: no se paga al cargar (la descarga es mínima), se paga mientras la gente está dentro.
+
+```mermaid
+graph TD
+    A["Cada pestaña abierta"] --> B["Un circuito en el servidor"]
+    B --> C["Instancias de componentes<br/>y su estado"]
+    B --> D["Una conexión SignalR<br/>todavía abierta"]
+    C --> E["Memoria ocupada<br/>MIENTRAS DURE"]
+    D --> E
+    E --> F["Cuanta más gente dentro,<br/>más factura"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#9C27B0,color:#fff
+    style D fill:#FF9800,color:#fff
+    style E fill:#f44336,color:#fff
+    style F fill:#f44336,color:#fff
+```
 
 | El modo servidor es tu elección cuando... | Cuidado cuando... |
 |---|---|
