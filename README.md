@@ -9,6 +9,8 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 
 0.  [Guía de supervivencia: comandos .NET CLI](00-comandos.md)
 1.  [Arquitectura de componentes web y redirección de ejecución](01-arquitectura-de-componentes-web-y-redireccion-de-ejecucion.md)
+2.  [Del Razor al componente: el modelo unificado de Blazor en .NET 10](02-modelo-unificado-blazor.md)
+3.  [Anatomía de un componente: plantilla, estado y comportamiento](03-anatomia-del-componente.md)
 
 
 ## Proyecto integrador
