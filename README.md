@@ -22,6 +22,7 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 12. [Comunicación multinivel y estado centralizado](12-estado-multinivel-store.md)
 13. [Servicios y repositorios de terceros en la interfaz](13-terceros-en-la-interfaz.md)
 14. [Aplicaciones híbridas y mashups: la misma interfaz en varios huéspedes](14-hibridos-mashups-huespedes.md)
+15. [Blazor híbrido en escritorio: alojar componentes con BlazorWebView](15-blazor-hibrido-escritorio.md)
 
 
 ## Proyecto integrador
