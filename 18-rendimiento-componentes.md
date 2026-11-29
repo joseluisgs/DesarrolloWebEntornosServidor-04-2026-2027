@@ -113,6 +113,22 @@ private async ValueTask<ItemsProviderResult<Producto>> PedirTrozo(
 | Los datos llegan por trozos si usas proveedor | Todo se carga de entrada |
 | Necesita interactividad para pedir al hacer scroll | Funciona hasta en estático, a su precio |
 
+```mermaid
+graph TD
+    A["La lista: 500 figuras"] --> B["Virtualize pinta<br/>solo la ventana visible"]
+    B --> C["Nodos vivos: unos 30"]
+    D["El usuario baja el scroll"] -->|"pide el trozo siguiente"| E["Los nodos de arriba<br/>SE RECICLAN PARA ABAJO"]
+    E --> C
+    C --> F["El navegador respira<br/>Y EL SCROLL VA SUELTO"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#9C27B0,color:#fff
+    style C fill:#4CAF50,color:#fff
+    style D fill:#FF9800,color:#fff
+    style E fill:#2196F3,color:#fff
+    style F fill:#4CAF50,color:#fff
+```
+
 📌 **Ejemplo real:** Google Sheets. Una hoja con un millón de celdas no pinta un millón de celdas: pinta las del área visible y va a por las demás mientras bajas. Es el mismo oficio que aquí montas con una línea.
 
 > 💡 **Consejo:** la virtualización se aplica a la lista, no a la pantalla: si tu listado lleva encabezados y pies fijos, se virtualiza el cuerpo y lo demás se queda como está.
@@ -200,6 +216,21 @@ Hay dos palancas de peso en la publicación del cliente: la poda, que quita del 
 dotnet publish -c Release -o pub-aot -p:RunAOTCompilation=true
 ```
 
+```mermaid
+graph LR
+    A["Tu publicación<br/>de siempre"] --> B{"¿Se activan<br/>poda y AOT?"}
+    B -->|"Lo bueno"| C["Menos peso<br/>y arranque más rápido"]
+    B -->|"Lo caro"| D["Horas de compilación<br/>y cuidado con la reflexión"]
+    C --> E["Se dejan puestas<br/>SI LOS NÚMEROS COMPENSAN"]
+    D --> E
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#9C27B0,color:#fff
+    style C fill:#4CAF50,color:#fff
+    style D fill:#FF9800,color:#fff
+    style E fill:#2196F3,color:#fff
+```
+
 📌 **Ejemplo real:** Un mapa que arranca enseguida en móviles modestos: su equipo publica con AOT porque el usuario nota el arranque, aunque el equipo pague diez minutos de compilación en cada versión.
 
 > ⚠️ **Advertencia:** el AOT y la poda no se activan "por si acaso": se comparan los números (peso, arranque) y se dejan puestas si compensan. Y antes de tocarlos, la publicación normal ya pasa por caché y compresión del punto 8.4, que es donde el grueso se gana.
@@ -215,6 +246,24 @@ La última palanca es la memoria: qué se queda vivo mientras la aplicación cor
 | Datos de la red ya servidos | Caché corta con caducidad | Cuando caducan o al entrar otro usuario |
 | Suscripciones y temporizadores | La pieza que los abrió | Sin falta: en `Dispose`, siempre |
 | Credenciales y tokens | Memoria lo mínimo | Al salir o al caducar (punto 16) |
+
+```mermaid
+graph TD
+    A["Entra un dato"] --> B{"¿Qué es?"}
+    B -->|"De la aplicación"| C["Vive en la store<br/>y sus piezas cierran en Dispose"]
+    B -->|"Derivado"| D["Se calcula al vuelo<br/>NO SE GUARDA"]
+    B -->|"De la red"| E["Caché con caducidad<br/>SE TIRA AL CADUCAR"]
+    B -->|"Credencial"| F["Lo mínimo<br/>y por poco tiempo"]
+    C --> G["Al salir: se limpia<br/>NI UNA SUSCRIPCIÓN HUÉRFANA"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#9C27B0,color:#fff
+    style C fill:#2196F3,color:#fff
+    style D fill:#4CAF50,color:#fff
+    style E fill:#FF9800,color:#fff
+    style F fill:#f44336,color:#fff
+    style G fill:#607D8B,color:#fff
+```
 
 📌 **Ejemplo real:** AulaChat. Su store vive como singleton mientras está la pestaña, y cada pantalla desuscribe lo que suscribió: al cerrar, la memoria que queda es la de la store, no la de cien componentes apuntando a ella desde la tumba.
 
