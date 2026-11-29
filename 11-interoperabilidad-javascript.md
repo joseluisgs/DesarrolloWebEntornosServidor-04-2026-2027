@@ -269,7 +269,7 @@ catch (JSException)
 
 - **La frontera, en los bordes**: interop para lo del navegador; reglas de negocio y estado, en C#
 - **Un nombre claro por llamada**: función global o módulo con intención, no `foo()`
-- **`OnAfterRender` con `primerPintado`** para todo lo que toque el DOM
+- **`OnAfterRender` con `primerPintado`**: para todo lo que toque el DOM
 - **Referencias que se liberan**: `DotNetObjectReference` e `IJSObjectReference` con su `DisposeAsync`
 - **Error de JS, aviso de interfaz**: `JSException` cogida y traducida, nunca silenciada
 - **Llamadas por gesto, no por tecla**: JavaScript resuelve al detalle y te avisa al final

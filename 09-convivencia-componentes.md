@@ -206,7 +206,7 @@ flowchart TD
 
 - **Lo nuevo, componente desde el día uno**: no crees deuda nueva en código viejo
 - **Embeber no es migrar**: la página conserva su modelo y sus handlers; el componente, su estado
-- **`ServerPrerendered` por defecto** en lo embebido: primera pintada y vida interactiva
+- **`ServerPrerendered` de serie**: en lo embebido, primera pintada y vida interactiva con el mismo modo
 - **El estado del prerender no cuenta**: lo importante se vuelve a pedir cuando el componente está vivo
 - **Prepara el proyecto entero una vez**: servicios, hub, script y `_Imports`, y luego solo añades etiquetas
 - **Migra al tocar**: la próxima modificación de una pantalla vieja es su turno
