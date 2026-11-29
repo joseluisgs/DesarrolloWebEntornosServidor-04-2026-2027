@@ -5,6 +5,7 @@
   - [1.4. El ciclo de una petición de componente](#14-el-ciclo-de-una-petición-de-componente)
   - [1.5. Criterios de elección entre arquitecturas](#15-criterios-de-elección-entre-arquitecturas)
   - [1.6. Blazor: de dónde viene y qué aporta](#16-blazor-de-dónde-viene-y-qué-aporta)
+    - [Qué aporta](#qué-aporta)
   - [1.7. Blazor frente a Vue y Angular](#17-blazor-frente-a-vue-y-angular)
   - [1.8. Buenas prácticas](#18-buenas-prácticas)
   - [1.9. Reto: arranca el cliente de Funkos y decide dónde corre](#19-reto-arranca-el-cliente-de-funkos-y-decide-dónde-corre)
@@ -29,7 +30,7 @@ En este punto aprenderás a distinguir una página que solo pinta de un componen
 - Seguir las cuatro fases de una petición: recibido, renderizado, enviado y vuelta a pintar
 - Elegir arquitectura para un caso concreto y justificar la elección por escrito
 
-> 📝 **Nota:** seguimos con ProductosApp, que en la unidad anterior eran páginas Razor Pages y controladores MVC. A partir de aquí su interfaz empieza a vivir en componentes.
+> 📝 **Nota:** seguimos con ProductosApp, que en la unidad anterior estaba hecho de páginas Razor Pages y controladores MVC. A partir de aquí su interfaz empieza a vivir en componentes.
 
 ## 1.1. Del documento HTML al componente
 
@@ -49,7 +50,7 @@ La diferencia se ve en cómo responde a un clic. Esta es la página de siempre: 
 </ul>
 ```
 
-Este es el mismo trabajado como componente: la pieza conoce sus datos, decide qué enseñar y se repinta sin pedirle nada al servidor.
+Esta es la misma pantalla trabajada como componente: la pieza conoce sus datos, decide qué enseñar y se repinta sin pedirle nada al servidor.
 
 ```razor
 <!-- Pages/Productos/Lista.razor: la pieza guarda sus datos y se repinta sola -->
@@ -113,7 +114,7 @@ graph TD
 
 ## 1.2. Dónde corre el código: servidor, cliente e híbrido
 
-El código de tu interfaz puede vivir en tres casas distintas, y la casa decide casi todo: lo que viaja por la red, lo que cuesta y cuándo se paga.
+El código de tu interfaz puede vivir en tres casas distintas, y la casa decide casi todo: lo que viaja por la red, lo que cuesta y cuándo se paga. La diapositiva de abajo compara las cuatro arquitecturas web que se han sucedido antes de la tuya: la tradicional, la de página única con JavaScript y Blazor en las dos formas en que se presentaba entonces.
 
 ![Las cuatro arquitecturas web comparadas: tradicional, de página única, Blazor de cliente y Blazor de servidor](./images/yt-7Z96NTJKzBY-maxresdefault.jpg)
 
@@ -332,7 +333,7 @@ La historia está bien, pero lo que importa es lo que pone sobre la mesa de tu p
 | **Pruebas del mismo estilo** | NUnit y bUnit corriendo con el mismo `dotnet test` de siempre |
 | **Varias casas, una biblioteca** | La biblioteca de componentes del navegador sirve también para el escritorio |
 
-> ⚠️ **Advertencia:** tampoco es magia. En modo cliente la primera descarga pesa bastante más que una página estática, el catálogo de librerías de interfaces en JavaScript sigue siendo más grande que el de NuGet, y cuando hace falta un widget concreto del navegador acabas llamándolo por el puente de JavaScript del punto 11. Esto se aprende para decidir con criterio, no para fanatizarse.
+> ⚠️ **Advertencia:** tampoco es magia. En modo cliente la primera descarga pesa bastante más que una página estática, el catálogo de librerías de interfaces en JavaScript sigue siendo más grande que el de NuGet, y cuando hace falta una pieza concreta del navegador acabas llamándola por el puente de JavaScript del punto 11. Esto se aprende para decidir con criterio, no para fanatizarse.
 
 ## 1.7. Blazor frente a Vue y Angular
 
@@ -358,7 +359,7 @@ Qué comparten, que importa si vienes de alguno de ellos:
 
 Y en qué se diferencia de verdad:
 
-- **Lenguaje y stack**: C# y .NET en lugar de JavaScript y TypeScript, con los mismos tipos en cliente y servidor
+- **Lenguaje y tecnología**: C# y .NET en lugar de JavaScript y TypeScript, con los mismos tipos en cliente y servidor
 - **Dónde corre**: es el único de los cuatro que puede no mandar el programa al navegador y dejar la lógica en el servidor
 - **Código compartido sin API intermedia**: en modo servidor, la interfaz llama directamente a tus clases de siempre
 - **Herramientas**: la CLI de .NET y el IDE de .NET; la cadena de npm se usa si quieres, no porque te obliguen
@@ -367,9 +368,9 @@ Y en qué se diferencia de verdad:
 
 📌 **Ejemplo real:** Instagram y Netflix están hechas con React. Los patrones que usan (componente con estado, listas con clave, flujo de datos en un solo sentido) son exactamente los que estás aprendiendo: cambia el lenguaje, el oficio es el mismo.
 
-> ⚠️ **Advertencia:** decir "Blazor sustituye a Vue" es tan cierto como decir que un furgón sustituye a un turismo: depende de qué lleves y por dónde vayas. Las cuatro opciones construyen componentes; lo que se decide aquí es con qué stack y en qué casa corre.
+> ⚠️ **Advertencia:** decir "Blazor sustituye a Vue" es tan cierto como decir que un furgón sustituye a un turismo: depende de qué lleves y por dónde vayas. Las cuatro opciones construyen componentes; lo que se decide aquí es con qué tecnología y en qué casa corre.
 
-> 💡 **Consejo:** la pregunta buena no es "¿Blazor o Vue?", es "¿en qué stack está mi equipo y dónde tiene que correr la interfaz?". Si la respuesta es .NET, Blazor te ahorra cambiar de lenguaje, de herramientas y hasta de forma de probar.
+> 💡 **Consejo:** la pregunta buena no es "¿Blazor o Vue?", es "¿en qué tecnología está mi equipo y dónde tiene que correr la interfaz?". Si la respuesta es .NET, Blazor te ahorra cambiar de lenguaje, de herramientas y hasta de forma de probar.
 
 ## 1.8. Buenas prácticas
 
@@ -406,7 +407,7 @@ Y en qué se diferencia de verdad:
 Mientras decides arquitectura, el repositorio va en memoria dentro del propio proyecto: si la casa elegida es el cliente, no hay servidor detrás y la lista vive donde corre el programa.
 
 ```csharp
-// Repositorio en memoria: para un cliente 100% cliente no hay servidor detrás
+// Repositorio en memoria: en modo cliente no hay servidor detrás
 public static class RepositorioFunkos
 {
     private static readonly List<Funko> Funkos =
