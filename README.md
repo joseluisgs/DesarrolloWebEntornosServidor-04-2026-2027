@@ -14,6 +14,10 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 4.  [Componentes reutilizables y comunicación entre componentes](04-componentes-reutilizables.md)
 5.  [Enlazado de datos y eventos: modificación dinámica de la interfaz](05-enlazado-datos-eventos.md)
 6.  [Enrutamiento, maquetas y navegación](06-enrutamiento-maquetas-navegacion.md)
+7.  [Blazor en el servidor: interactividad, circuitos y SignalR](07-blazor-servidor-circuitos-signalr.md)
+8.  [Blazor WebAssembly: ejecución en el cliente y consumo de APIs](08-blazor-webassembly-cliente.md)
+9.  [Convivencia: componentes dentro de páginas y controladores](09-convivencia-componentes.md)
+10. [Formularios y validación cliente/servidor en tiempo real](10-formularios-validacion.md)
 
 
 ## Proyecto integrador
