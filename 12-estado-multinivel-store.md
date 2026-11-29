@@ -78,6 +78,22 @@ El recurso de la casa para bajar datos sin que cada componente lo reciba a mano 
 }
 ```
 
+```mermaid
+graph TD
+    P["La pantalla<br/>envuelve la rama"] --> V["CascadingValue<br/>catálogo completo"]
+    V -->|"baja"| N1["Cabecera<br/>[CascadingParameter]"]
+    V -->|"baja"| N2["Listado<br/>[CascadingParameter]"]
+    N2 -->|"baja"| N3["Tarjeta<br/>sin pedir nada"]
+    X["Los componentes intermedios<br/>NO reciben ni escriben nada"] -.-> V
+
+    style P fill:#607D8B,color:#fff
+    style V fill:#9C27B0,color:#fff
+    style N1 fill:#2196F3,color:#fff
+    style N2 fill:#2196F3,color:#fff
+    style N3 fill:#FF9800,color:#fff
+    style X fill:#f44336,color:#fff
+```
+
 El `Name` distingue varias cascadas conviviendo en la misma rama; si solo hay una, puede ir sin nombre. Y si el valor nunca cambia, `IsFixed="true"` le dice al motor que no hace falta volver a pintar a los suscritos cuando se propague.
 
 📌 **Ejemplo real:** El modo claro/oscuro de cualquier aplicación: se define en lo alto y lo recibe hasta el último botón, sin que un solo componente intermedio sepa que existe.
@@ -126,6 +142,8 @@ graph TD
     style C fill:#4CAF50,color:#fff
 ```
 
+![Arquitectura Flux/Redux con Blazor](images/plbonneville-blazor-and-flux.png)
+
 Las tres reglas del patrón, que es el mismo que usan Redux o Pinia con otros nombres:
 
 - **Fuente única**: una sola copia del estado, registrada en el contenedor de servicios
@@ -140,7 +158,7 @@ Las tres reglas del patrón, que es el mismo que usan Redux o Pinia con otros no
 
 ## 12.5. La store de AulaChat: chat y sesión
 
-El cliente de clase tiene dos stores y son la columna vertebral de su interfaz: `ChatStore` (mensajes, canales, usuarios conectados, estado de conexión) y `SesionStore` (el nick y el canal recordados). Ambas siguen el patrón completo del apartado anterior, con Rx.NET debajo.
+El cliente de clase tiene dos stores y son la columna vertebral de su interfaz: `ChatStore` (mensajes, canales, usuarios conectados, estado de conexión) y `SesionStore` (el nick y el canal recordados). Montar una store de estas se hace en cuatro pasos que caben en una pantalla: el contrato, la store, el registro y el componente.
 
 | Pieza de la store de AulaChat | Qué es |
 |---|---|
@@ -150,36 +168,114 @@ El cliente de clase tiene dos stores y son la columna vertebral de su interfaz: 
 | `IChatStore` como interfaz | El contrato que se inyecta y se puede sustituir en pruebas |
 | Singleton registrado en `AddChatStores` | Una store por pestaña, compartida por todos los componentes |
 
+**Paso 1, el contrato.** La interfaz reparte los dos oficios de la store: se lee con observables y se escribe con acciones. Quien la inyecta no ve ni el `BehaviorSubject` ni el estado por dentro, y por eso la store se puede sustituir por un doble en las pruebas.
+
 ```csharp
-// La forma de la store de la casa: primaria constructor y observables de solo lectura
-public class SesionStore(ILocalStorageService almacenamiento, ILogger<SesionStore>? log = null)
-    : ISesionStore
+// IChatStore.cs: un trozo del contrato de AulaChat
+public interface IChatStore : IDisposable
 {
-    private readonly BehaviorSubject<string?> nick = new(null);
+    /// <summary>Mensajes del canal actual, en modo solo lectura.</summary>
+    IObservable<IReadOnlyList<MensajeDto>> Mensajes { get; }
 
-    public IObservable<string?> Nick => nick.AsObservable();
+    /// <summary>Menciones que aún no se han mirado (el badge de la barra).</summary>
+    IObservable<int> MencionesNoVistas { get; }
 
-    // Acción pública: el único camino de escritura
-    public void Recordar(string valor) => nick.OnNext(valor);
+    /// <summary>Acción: el usuario ha visto las menciones, el contador vuelve a cero.</summary>
+    void MarcarMencionesVistas();
+
+    /// <summary>Acción: el usuario quiere entrar en un canal.</summary>
+    Task<ResultadoConexion> ConectarAsync(string usuario, string canal);
 }
 ```
 
-Y en el componente, el ciclo de suscripción que ya conoces del punto 03, aplicado a la store:
+**Paso 2, la store.** La implementación guarda cada trozo de estado en su `BehaviorSubject`, lo expone como `IObservable` y recibe las acciones, que son las únicas que tocan los flujos. Quien llame a `Mensajes.OnNext` desde fuera de la store estaría escribiendo a escondidas.
+
+```csharp
+// ChatStore.cs: trozo real, con primaria constructor
+public class ChatStore(string urlHub, ChatConfig config, ILogger<ChatStore>? logger = null)
+    : IChatStore
+{
+    // urlHub, config y logger los usan las acciones de conexión
+    // (ConectarAsync, EnviarAsync), que no caben en este trozo
+
+    // El estado vivo: un flujo por cada trozo que comparten los componentes
+    private readonly BehaviorSubject<IReadOnlyList<MensajeDto>> _mensajes = new([]);
+    private readonly BehaviorSubject<int> _mencionesNoVistas = new(0);
+
+    // Solo lectura desde fuera: OnNext es asunto de la store
+    public IObservable<IReadOnlyList<MensajeDto>> Mensajes => _mensajes;
+    public IObservable<int> MencionesNoVistas => _mencionesNoVistas;
+
+    // Acción: el único camino de escritura
+    public void MarcarMencionesVistas() => _mencionesNoVistas.OnNext(0);
+}
+```
+
+**Paso 3, el registro.** La store se registra como singleton, y no es una costumbre: la conexión a SignalR es una sola por pestaña, y si la store fuera transitoria, cada componente tendría la suya.
+
+```csharp
+// Infrastructures/ServicesConfig.cs
+public static IServiceCollection AddChatStores(this IServiceCollection services, string urlHub)
+{
+    // Singleton a propósito: UNA conexión a SignalR por pestaña
+    services.AddSingleton<IChatStore>(proveedor =>
+        new ChatStore(urlHub,
+            proveedor.GetRequiredService<ChatConfig>(),
+            proveedor.GetService<ILogger<ChatStore>>()));
+
+    return services;
+}
+```
+
+**Paso 4, el componente.** La pieza inyecta la store, se suscribe una vez al inicio y limpia la suscripción al desmontar. Es el mismo ciclo que en el punto 03, con la store en lugar del dato de un padre.
 
 ```razor
+@* Chat.razor: inyecta, se suscribe y cierra al desmontar *@
+@inject IChatStore Store
 @implements IDisposable
 
+<p>Mensajes en el canal: @mensajes.Count</p>
+<button class="btn btn-sm btn-primary" @onclick="Store.MarcarMencionesVistas">
+    He visto las menciones
+</button>
+
 @code {
+    private IReadOnlyList<MensajeDto> mensajes = [];
     private IDisposable? suscripcion;
 
     protected override void OnInitialized()
-        => suscripcion = Sesion.Nick.Subscribe(_ => _ = InvokeAsync(StateHasChanged));
+        => suscripcion = Store.Mensajes.Subscribe(valor =>
+        {
+            // El observable no se puede pintar en la plantilla: se copia en un campo
+            mensajes = valor;
+            _ = InvokeAsync(StateHasChanged);
+        });
 
     public void Dispose() => suscripcion?.Dispose();
 }
 ```
 
-📌 **Ejemplo real:** AulaChat. Ningún componente de su interfaz le pasa datos a otro con `EventCallback`: el que necesita algo lo lee de la store y el que quiere cambiar algo le manda una acción. La tierna red de padres e hijos se sustituye por una pizarra central.
+```mermaid
+graph LR
+    A["El usuario pulsa"] -->|"acción<br/>MarcarMencionesVistas"| S["La store<br/>OnNext en su flujo"]
+    S -->|"OnNext"| O["IObservable<br/>solo lectura"]
+    O -->|"Subscribe"| C["El componente<br/>copia en su campo"]
+    C -->|"InvokeAsync<br/>StateHasChanged"| P["La pieza se repinta"]
+
+    style A fill:#607D8B,color:#fff
+    style S fill:#9C27B0,color:#fff
+    style O fill:#2196F3,color:#fff
+    style C fill:#FF9800,color:#fff
+    style P fill:#4CAF50,color:#fff
+```
+
+![La misma arquitectura Flux aplicada a una aplicación concreta](images/plbonneville-flux-en-nuestra-aplicacion.png)
+
+![Demo en vivo con la interfaz reaccionando a cada acción](images/plbonneville-demo.gif)
+
+📌 **Ejemplo real:** AulaChat. Ningún componente de su interfaz le pasa datos a otro con `EventCallback`: el que necesita algo lo lee de la store y el que quiere cambiar algo le manda una acción. La red de padres e hijos se sustituye por una pizarra central.
+
+> 📝 **Nota:** si la pieza se suscribe a dos flusos, guarda las dos suscripciones en dos campos y cierra las dos en `Dispose`: una sola variable se pisa a sí misma y el segundo flujo se queda sin cerrar.
 
 > ⚠️ **Advertencia:** la store vive tan fuera de los componentes que también vive fuera de sus ciclos: si te suscribes en `OnInitialized`, desuscríbete en `Dispose`. La store no muere con la pieza, y esa es justamente la fuga que hay que cerrar.
 
@@ -196,6 +292,31 @@ La store central vive en memoria, y la memoria se va con la pestaña. Lo que deb
 | Cualquier cosa (escritorio) | Un fichero de configuración en el equipo | La sesión de la ventana de Windows |
 
 En el navegador, el `localStorage` se pide con el puente del punto 11; en el escritorio, sin navegador, se guarda con un fichero. Y el orden de las operaciones importa: guardar puede fallar (almacén lleno, permisos), así que se guarda con cuidado y se lee con fallo seguro.
+
+```csharp
+// SesionStore.cs: leer con fallo seguro, que es la parte difícil
+public async Task<SesionGuardada?> CargarAsync()
+{
+    try
+    {
+        return await almacenamiento.GetItemAsync<SesionGuardada>(Clave);
+    }
+    catch (JSException ex)
+    {
+        // Modo incógnito o permisos negados: no hay sesión y no hay error
+        logger?.LogWarning("No se pudo leer la sesión guardada: {Motivo}", ex.Message);
+        return null;
+    }
+    catch (Exception ex)
+    {
+        // Regla de la casa: una sesión ilegible NUNCA rompe la aplicación
+        logger?.LogWarning(ex, "No se pudo leer la sesión; se continúa sin ella");
+        return null;
+    }
+}
+```
+
+`GuardarAsync` es el espejo de este método: mismo `try`, mismos dos `catch`, y si falla simplemente no se recuerda nada para la próxima. La política es que un recordatorio es una comodidad, y las comodidades no pueden tumbar la aplicación.
 
 📌 **Ejemplo real:** AulaChat. Su `SesionStore` recuerda el nick del usuario en el navegador con `localStorage` (y en la ventana de escritorio, con un fichero en el equipo): cambias de pestaña, vuelves, y el formulario sigue con tu nombre.
 
