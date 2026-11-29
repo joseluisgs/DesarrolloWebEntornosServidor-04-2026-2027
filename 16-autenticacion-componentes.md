@@ -186,11 +186,11 @@ sequenceDiagram
 
     U->>C: Entra con usuario y contraseña
     C->>A: POST de acceso
-    A-->>C:200 + token firmado
+    A-->>C: 200 + token firmado
     Note over C: Se guarda (memoria o almacén)
     C->>A: Peticiones con Authorization: Bearer
     A-->>C: Datos si el token es válido
-    Note over A: El token se valida y caduca:<br/>si no,401 y vuelta a entrar
+    Note over A: El token se valida y caduca:<br/>si no, 401 y vuelta a entrar
 ```
 
 📌 **Ejemplo real:** Cualquier aplicación con API propia y sin servidor de sesión: al entrar, el servidor entrega un token, la interfaz lo guarda y desde entonces cada petición lo lleva. Si caduca, el cliente vuelve a pedir acceso: es el mismo contrato del banco, en otra cartera.
@@ -250,7 +250,7 @@ sequenceDiagram
 | **`AuthorizeView`** | Pinta distinto por usuario, rol o política, sin `if` escritos a mano |
 | **Rutas protegidas** | `AuthorizeRouteView` + `@attribute [Authorize]`: quien teclea la dirección, pasa por ahí |
 | **Adorno y candado** | La interfaz decide qué se pinta; el servidor y la ruta, qué se puede hacer |
-| **Cookie o token** | Misma origen, cookie automática; cliente separado, token en cada petición |
+| **Cookie o token** | Mismo origen, cookie automática; cliente separado, token en cada petición |
 | **Comprobado** | Mapa de accesos cumplido fila a fila; redirección al login con vuelta; aviso de sin permiso dentro de la app; "Entrar"/nombre en la cabecera; "Alta" solo con rol; **200** y consola limpia |
 
 **¿Qué viene después?**
