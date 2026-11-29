@@ -300,7 +300,7 @@ dotnet format --verify-no-changes
 
 ## 8. Docker
 
-La imagen depende del modo: el modo servidor lleva el runtime de .NET dentro; el modo cliente solo sirve ficheros estáticos.
+La imagen depende del modo: el modo servidor lleva el entorno de ejecución de .NET dentro; el modo cliente solo sirve ficheros estáticos.
 
 ```bash
 # Publicar la versión de producción
