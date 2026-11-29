@@ -89,6 +89,58 @@ Lo que entra en la biblioteca es lo que no pregunta en qué casa está; lo que n
 | Estilos de los componentes | Los servicios que el huésped aporta |
 | Lo que pide servicios por interfaz | Las implementaciones de esos servicios |
 
+```mermaid
+graph LR
+    subgraph Antes
+    A["Proyecto web único<br/>componentes, arranque y configuración juntos"]
+    end
+    subgraph Despues
+    B["FunkosUi<br/>componentes, stores y estilos"]
+    C["FunkosUi.Web<br/>huésped del navegador"]
+    D["FunkosUi.Wpf<br/>huésped de escritorio"]
+    end
+    A -.->|"se parte en dos"| B
+    A -.->|"se parte en dos"| C
+    C -->|"referencia"| B
+    D -->|"referencia"| B
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#9C27B0,color:#fff
+    style C fill:#2196F3,color:#fff
+    style D fill:#FF9800,color:#fff
+```
+
+La biblioteca es un proyecto de verdad, con su fichero de proyecto y su configuración de la casa, pero sin punto de entrada: no arranca sola, la arrancan otros.
+
+```xml
+<!-- FunkosUi/FunkosUi.csproj: la biblioteca, sin arranque propio -->
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+</Project>
+```
+
+El huésped la referencia con `ProjectReference`, y a partir de ese momento sus componentes se escriben como si fueran suyos: la plantilla no sabe que hay dos proyectos por medio.
+
+```xml
+<!-- FunkosUi.Web/FunkosUi.Web.csproj: el huésped la referencia -->
+<ItemGroup>
+    <ProjectReference Include="..\FunkosUi\FunkosUi.csproj" />
+</ItemGroup>
+```
+
+```razor
+@* FunkosUi.Web/Components/Pages/Catalogo.razor: la pieza vive en la biblioteca *@
+@page "/catalogo"
+
+<h1>Catálogo</h1>
+
+<ListadoFunkos />
+```
+
 📌 **Ejemplo real:** AulaChat. Su biblioteca `Client.Blazor.Components` contiene las componentes, las stores (`State/`) y hasta su hoja de estilos; el navegador y la ventana de Windows la referencian y ninguno de los dos la modifica.
 
 > 💡 **Consejo:** si dentro de la biblioteca aparece un `if` que pregunta "¿estoy en el navegador o en el escritorio?", has metido código de huésped en la biblioteca: sácalo y conviértelo en un servicio que el huésped registre.
@@ -113,6 +165,20 @@ builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 
 // El huésped de escritorio: la misma interfaz, otra implementación
 servicios.AddSingleton<ILocalStorageService, FileStorageService>();
+```
+
+Y el otro lado de la moneda, que es el que vive en la biblioteca: el componente solo pide, nunca implementa. No sabe si detrás hay un navegador o un fichero, y no quiere saberlo.
+
+```razor
+@* En la biblioteca: solo pide la capacidad, no de dónde viene *@
+@inject ILocalStorageService Almacenamiento
+
+<button class="btn btn-outline-secondary" @onclick="Recordar">Recordar este filtro</button>
+
+@code {
+    private async Task Recordar()
+        => await Almacenamiento.SetItemAsync("ultimo-filtro", "guitarra");
+}
 ```
 
 📌 **Ejemplo real:** AulaChat. Su `SesionStore` pide `ILocalStorageService`; en el navegador le responden con JavaScript, y en la ventana de Windows con un fichero en el equipo. La store, idéntica en las dos casas, ni se entera.
