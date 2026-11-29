@@ -34,7 +34,7 @@ En este punto aprenderás qué tiene sentido probar en un componente, a montarlo
 
 ## 17.1. Qué tiene sentido probar en un componente
 
-Un componente tiene tres partes (punto 03), y lo que se prueba es su comportamiento: qué pinta ante un estado, qué hace cuando le llega un evento y qué avisa al recibir un parámetro. Lo que no se prueba es lo que ya prueban otros: el estilo lo mira el ojo, el navegador lo prueba el navegador y la librería de tercero se prueba con su propia documentación.
+Un componente tiene tres partes (punto 03), y lo que se prueba es su comportamiento: qué pinta ante un estado, qué hace cuando le llega un evento y qué avisa al recibir un parámetro. Lo que no se prueba es lo que ya prueban otros: el estilo lo mira el ojo, el navegador lo prueba el navegador y de la librería de terceros se encarga quien la mantiene.
 
 | Tiene sentido probarlo | Se deja fuera |
 |---|---|
@@ -109,7 +109,7 @@ var cut = RenderComponent<TarjetaProducto>(
     Parameter(nameof(TarjetaProducto.Producto), productoDePrueba));
 ```
 
-📌 **Ejemplo real:** AulaChat. Sus suites montan componentes completos (lista de mensajes, caja de entrada) sobre una store falsa y comprueban lo que se pinta: cien pruebas en segundos, sin abrir la aplicación.
+📌 **Ejemplo real:** En AulaChat, las suites montan componentes completos (lista de mensajes, caja de entrada) sobre una store falsa y comprueban lo que se pinta: cien pruebas en segundos, sin abrir la aplicación.
 
 > 🔧 **Truco:** si un test falla, imprime `cut.Markup`: el marcado completo que quedó pintado es la mejor pista de qué fue mal, y ahorra media hora de mirar la plantilla a ojo.
 
@@ -137,7 +137,7 @@ El mismo trato para el navegador: bUnit trae su propio `IJSRuntime` de mentira, 
 | Store falsa en su sitio | Probar componentes sin levantar toda la app |
 | `JSInterop` de bUnit | Interop simulada, sin navegador |
 
-📌 **Ejemplo real:** AulaChat guarda una store falsa entera (`StoreFalsa`) para sus pruebas de componentes: los tests pinta-listas se ejecutan contra una store que obedece a la prueba y no al servidor. El truco es delicioso: se prueba el consumidor con un productor de mentira perfectamente educado.
+📌 **Ejemplo real:** El cliente de clase guarda una store falsa entera (`StoreFalsa`) para sus pruebas de componentes: los tests que pintan listas se ejecutan contra una store que obedece a la prueba y no al servidor. El truco es delicioso: se prueba el consumidor con un productor de mentira perfectamente educado.
 
 > ⚠️ **Advertencia:** el falso debe parecerse al contrato, no a la implementación: si cambias el comportamiento real del servicio y tus falsos no se enteran, tus tests seguirán verdes mintiendo. Los falsos se escriben contra la interfaz, que es lo único que el componente usa.
 
@@ -197,7 +197,7 @@ graph TD
 | **Navegador** | **F12**: consola, **Network**, **Sources** | Ver errores de JavaScript, peticiones y el HTML final |
 | **Escritorio** | Depurador de .NET, ventana de salida | La misma lógica, sin F12 que eche |
 
-📌 **Ejemplo real:** AulaChat diagnostica cada casa con la suya: su cliente de navegador manda los avisos a la consola del navegador, y su ventana de escritorio, a un fichero de salida, porque un `.exe` no tiene consola que mirar. Un mismo problema, dos ventanas distintas.
+📌 **Ejemplo real:** Diagnóstico por casa en AulaChat: su cliente de navegador manda los avisos a la consola del navegador, y su ventana de escritorio, a un fichero de salida, porque un `.exe` no tiene consola que mirar. Un mismo problema, dos ventanas distintas.
 
 > 💡 **Consejo:** el orden de ataque no cambia: primero el test (para acotar), después el punto de parada (para ver) y solo al final mirar el HTML del navegador con F12, que es el sitio más lejos de tu lógica.
 
@@ -238,7 +238,7 @@ graph LR
     style E fill:#4CAF50,color:#fff
 ```
 
-📌 **Ejemplo real:** Cualquier web con widgets: cuando el gráfico de las recomendaciones no puede pintarse, la ficha del producto sigue entera con un cartelito en su hueco. Ese cartelito es un `ErrorBoundary` haciendo su trabajo.
+📌 **Ejemplo real:** Cualquier web que lleva gráficos de terceros: cuando el gráfico de las recomendaciones no puede pintarse, la ficha del producto sigue entera con un cartelito en su hueco. Ese cartelito es un `ErrorBoundary` haciendo su trabajo.
 
 > 📝 **Nota:** el `ErrorBoundary` protege contra errores de renderizado y de manejadores de su rama, pero no convierte un fallo en éxito: `Reintentar` vuelve a intentarlo, y si el dato sigue mal, volverá el cartelito. Para errores de red, el estado de error de tu interfaz (punto 8.3) sigue siendo mejor visto por el usuario.
 
@@ -258,7 +258,7 @@ Estos cuatro tropiezos causan la mayoría de las llamadas de "que no funciona". 
 
 📌 **Ejemplo real:** AulaChat vivió uno de estos en sus propias carnes: un evento asíncrono tardío que llegaba después de que la conexión ya se había recuperado, dejando un estado fantasma que cerraba la sesión siguiente. El diagnóstico fue el de siempre: reproducir, punto de parada y mirar el orden de los eventos.
 
-> 💡 **Truco:** si la pantalla se repinta sin parar, busca primero quién cambia estado fuera de un manejador; y si un dato no llega, imprime el `Markup` del test: el hueco vacío suele decir el nombre del parámetro que olvidaste.
+> 🔧 **Truco:** si la pantalla se repinta sin parar, busca primero quién cambia estado fuera de un manejador; y si un dato no llega, imprime el `Markup` del test: el hueco vacío suele decir el nombre del parámetro que olvidaste.
 
 ## 17.8. Buenas prácticas
 
@@ -281,7 +281,7 @@ Estos cuatro tropiezos causan la mayoría de las llamadas de "que no funciona". 
 
 | Pieza | Qué se prueba | Con qué falso |
 |---|---|---|
-| `TarjetaFunko` | Pinta nombre y badge; el botón sube el aviso | Datos de prueba |
+| `TarjetaFunko` | Pinta nombre y `badge`; el botón sube el aviso | Datos de prueba |
 | `ListadoFunkos` | Pinta una lista por cada dato; vacío, mensaje | Repositorio falso |
 | `CatalogoStore` | Acción → observable notificado | Ninguno: lógica pura |
 | Formulario de alta | Envío válido dispara, inválido no | Ninguno |
