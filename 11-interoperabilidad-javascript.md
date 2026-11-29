@@ -39,6 +39,18 @@ Blazor cubre la interfaz de tu aplicación entera, pero no el navegador: hay cos
 | Gestos y detalles del DOM | Arrastrar, recortar, imprimir, redimensionar |
 | Librerías del ecosistema del frontend | Lo que instales con LibMan o npm |
 
+```mermaid
+graph LR
+    A["Tu aplicación<br/>C#, estado y reglas"] -->|"InvokeAsync<br/>InvokeVoidAsync"| B["La frontera<br/>el puente de interop"]
+    B -->|"el navegador ejecuta"| C["El navegador<br/>DOM, APIs y widgets"]
+    C -->|"invokeMethodAsync<br/>con JSInvokable"| B
+    B -->|"el resultado vuelve"| A
+
+    style A fill:#2196F3,color:#fff
+    style B fill:#9C27B0,color:#fff
+    style C fill:#FF9800,color:#fff
+```
+
 📌 **Ejemplo real:** AulaChat. La lista de mensajes baja sola al último mensaje y el campo recupera el foco tras cada acción: esas dos rutinas son funciones de JavaScript (`abajo`, `enfocar`, `recuperarScroll`) que su componente llama desde C#, porque hacer scroll y mover foco desde cero en C# sería inventar la rueda.
 
 > 💡 **Consejo:** la interop es la frontera de tu aplicación. Úsala para lo que el navegador hace mejor y deja dentro de C# lo que es tuyo: reglas de negocio, validación y estado. Si estás llamando a JavaScript para calcular el precio de un producto, algo va mal en el diseño.
@@ -228,6 +240,22 @@ Para las librerías de terceros (el mapa, el editor, el gráfico), el recorrido 
 | Módulo ES con `import` | Varias funciones, sin ensuciar el global | Tus utilidades de interfaz |
 | Librería de terceros | Un widget con vida propia | Mapa, editor, gráfico |
 
+```mermaid
+graph TD
+    A["El componente arranca"] --> B["OnAfterRender con primerPintado"]
+    B --> C["Importa el módulo ES<br/>./js/mensajes.js"]
+    C --> D["Las funciones se exponen con export"]
+    D --> E["C# les llama por su nombre"]
+    E --> F["Al desmontar<br/>modulo.DisposeAsync()"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#9C27B0,color:#fff
+    style D fill:#FF9800,color:#fff
+    style E fill:#4CAF50,color:#fff
+    style F fill:#f44336,color:#fff
+```
+
 📌 **Ejemplo real:** El mapa de cualquier web de inmobiliarias: la librería se descarga con LibMan, se monta un `<div>` y desde C# le pides que centre la vista cuando cambia el filtro. La librería no entiende de tu dominio; tú no reescribes mapas.
 
 > 💡 **Consejo:** importa el módulo en `OnAfterRender` con `primerPintado` y guárdalo en un campo: pedirlo en cada pintada es como bajar la librería cada vez que refrescas.
@@ -237,6 +265,21 @@ Para las librerías de terceros (el mapa, el editor, el gráfico), el recorrido 
 La frontera tiene tres trampas conocidas, y todas se ven venir.
 
 **Prerender.** Durante el primer pintado en el servidor no hay navegador, así que no hay JavaScript que llamar. Toda la interop con el DOM va después, en `OnAfterRender` y comprobando `primerPintado`, como en los ejemplos anteriores.
+
+```mermaid
+graph TD
+    A["Primer pintado<br/>en el servidor"] --> B{"¿Hay navegador ya?"}
+    B -->|"No: es el prerender"| C["No hay navegador<br/>NI JAVASCRIPT QUE LLAMAR"]
+    B -->|"Sí: ya está el navegador"| D["OnAfterRender(true)<br/>AQUÍ SÍ"]
+    C --> D
+    D --> E["Referencias y módulos<br/>se crean aquí"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#9C27B0,color:#fff
+    style C fill:#f44336,color:#fff
+    style D fill:#4CAF50,color:#fff
+    style E fill:#2196F3,color:#fff
+```
 
 **Rendimiento.** Cada llamada serializa argumentos y espera una respuesta. Para eventos del navegador que van a martillo (el arrastre de un editor, por ejemplo), JavaScript resuelve ahí y te avisa al final de la gesta, no a cada paso.
 
