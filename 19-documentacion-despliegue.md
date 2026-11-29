@@ -59,6 +59,22 @@ Un componente bien documentado responde cuatro preguntas antes de que nadie lo a
 | En qué estado vive | `/// <remarks>` o comentarios en `@code` |
 | Cómo se usa | Un ejemplo en el catálogo (apartado 19.3) |
 
+```mermaid
+graph LR
+    A["Tu componente"] --> B["¿Qué hace?"]
+    B --> C["¿Qué recibe?"]
+    C --> D["¿Qué avisa?"]
+    D --> E["¿Cómo se usa?"]
+    E --> F["Alguien lo usa<br/>SIN PREGUNTARTE"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#2196F3,color:#fff
+    style D fill:#2196F3,color:#fff
+    style E fill:#FF9800,color:#fff
+    style F fill:#4CAF50,color:#fff
+```
+
 📌 **Ejemplo real:** AulaChat. Su biblioteca convive con una carpeta `docs/` que explica cada pieza y cada decisión en español; quien llega nuevo al proyecto entiende el chat sin preguntar al autor. La carpeta `docs/` es la continuación natural de esta unidad.
 
 > 💡 **Consejo:** en esta casa, la documentación se exige de verdad: los proyectos compilan con los avisos como errores y sin silenciar el aviso de documentación (CS1591). Si tu componente lleva parámetros sin documentar, el compilador te lo recuerda.
@@ -86,7 +102,32 @@ Accesible no es "bonito para quien ve": es que tu plantilla se pueda operar con 
 </div>
 ```
 
-Y dos detalles propios de la interfaz viva: el foco que se mueve al repintar (ya lo hiciste en el punto 10.4) y los cambios que el lector de pantalla debe anunciar; para eso, el DOM que cambia debe cambiar en sitio y con texto, no solo con clases.
+Y dos detalles propios de la interfaz viva: el foco que se mueve al repintar (ya lo hiciste en el punto 10.4) y los cambios que el lector de pantalla debe anunciar. Para eso, el DOM que cambia debe cambiar en sitio y con texto, no solo con clases.
+
+```razor
+@* El aviso que debe oír quien no ve la pantalla *@
+<div class="alert alert-success" role="status" aria-live="polite">
+    Figura guardada correctamente.
+</div>
+```
+
+Y el otro lado de la accesibilidad es el teclado: un control al que no se llega con Tab es un dibujo, por muy bonito que esté.
+
+```mermaid
+graph TD
+    A["Pulsas Tab"] --> B{"¿Hay control enfocado?"}
+    B -->|"Sí"| C["El foco se ve con su CSS"]
+    B -->|"No: es un div con @onclick"| D["El teclado se queda sin camino"]
+    C --> E["Enter activa el control"]
+    E --> F["La acción se ejecuta<br/>COMO SI FUERA UN RATÓN"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#9C27B0,color:#fff
+    style C fill:#4CAF50,color:#fff
+    style D fill:#f44336,color:#fff
+    style E fill:#2196F3,color:#fff
+    style F fill:#4CAF50,color:#fff
+```
 
 📌 **Ejemplo real:** Las administraciones públicas: sus formularios se someten a auditorías de accesibilidad y un campo sin etiqueta ligada o un botón hecho de `div` es un defecto formal. El mismo listado que hace tu `ValidationMessage` con `for`, lo exigen allí.
 
@@ -102,6 +143,31 @@ El catálogo es el índice de tu biblioteca: una fila por pieza, con su propósi
 | `ListadoProductos` | Lista completa con su estado vacío | `Productos`, `Filtro` | `OnSeleccionar` | `<ListadoProductos Productos="items" />` |
 | `AltaProducto` | Formulario validado de alta | | `OnGuardado` | `<AltaProducto OnGuardado="Recargar" />` |
 | `Avatar` | Imagen de terceros con respaldo | `Nick` | | `<Avatar Nick="ana" />` |
+
+```mermaid
+graph LR
+    A["Componente nuevo"] --> B["Se documenta con ///"]
+    B --> C["Entra en el catálogo"]
+    C --> D["Alguien lo copia"]
+    D --> E{"¿Funciona a la primera?"}
+    E -->|"Sí"| F["Confianza ganada"]
+    E -->|"No"| G["Confianza perdida"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#9C27B0,color:#fff
+    style D fill:#FF9800,color:#fff
+    style E fill:#607D8B,color:#fff
+    style F fill:#4CAF50,color:#fff
+    style G fill:#f44336,color:#fff
+```
+
+La última columna es la que se copia tal cual en el README, y tiene que ser una línea que funcione sin tocar nada:
+
+```razor
+@* El ejemplo del catálogo: copiable tal cual *@
+<TarjetaProducto Producto="p" OnVerFicha="Ver" />
+```
 
 📌 **Ejemplo real:** Los design systems de las empresas grandes: una página con cada componente, su ficha de propiedades y su ejemplo copiable; el catálogo que montas aquí es la versión de aula de esa misma idea.
 
@@ -131,6 +197,13 @@ dotnet publish -c Release --self-contained -r linux-x64 -o publish-autocontenido
 📌 **Ejemplo real:** La propia documentación que has leído este año: se sirve como sitio estático desde un CDN, con ficheros versionados que el navegador cachea, que es exactamente lo que hacías en el punto 8.4.
 
 > ⚠️ **Advertencia:** dos detalles de publicación que duelen tarde: si el cliente se publica en una subcarpeta, el `<base href>` del HTML tiene que apuntar a ella; y si el servidor publica en .NET, el equipo necesita su entorno de ejecución (o publicas autocontenido, que pesa más).
+
+Si publicas el cliente en `/app/`, el HTML que sale de la publicación tiene que decirlo, o todas las rutas relativas se buscarán en la raíz:
+
+```html
+<!-- Publicas en /app/: el base apunta a esa subcarpeta -->
+<base href="/app/" />
+```
 
 > 📝 **Nota:** lo de Docker y nube no se reescribe aquí: es el patrón del punto 25 de la unidad anterior (publicar, copiar en la imagen, ejecutar), con la salvedad de este tema: la imagen del modo servidor lleva el motor de ASP.NET y la del modo cliente es un servidor de ficheros.
 
