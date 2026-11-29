@@ -123,7 +123,7 @@ flowchart TD
 
 ## 10.3. Validación en el servidor, que es la que cuenta
 
-Si los datos se guardan, alguien los valida en el servidor antes de guardarlos. No es desconfianza del cliente: es que el cliente es el único que puede desconfiar. La regla es la misma que en la unidad anterior, y aquí se cumple en las tres arquitecturas.
+Si los datos se guardan, alguien los valida en el servidor antes de guardarlos. No es desconfianza: es que en el navegador manda quien lo usa, y ese puede saltarse cualquier comprobación. La regla es la misma que en la unidad anterior, y aquí se cumple en las tres arquitecturas.
 
 ```mermaid
 flowchart LR
@@ -203,7 +203,7 @@ Un error de formulario tiene que estar en tres sitios a la vez: junto al campo (
 
 📌 **Ejemplo real:** Google, cuando te registras con el correo duplicado: el aviso sale pegado al campo y el cursor ya está ahí esperando a que lo corrijas. Tres gestos, ningún menú.
 
-> 💡 **Truco:** el `ValidationMessage` va dentro del campo; el `ValidationSummary`, fuera del `EditForm`. Si el resumen no aparece, casi siempre has puesto el resumen dentro de una etiqueta que lo oculta.
+> 🔧 **Truco:** el `ValidationMessage` va dentro del campo; el `ValidationSummary`, fuera del `EditForm`. Si el resumen no aparece, casi siempre has puesto el resumen dentro de una etiqueta que lo oculta.
 
 > ⚠️ **Advertencia:** el foco es interactividad pura: con prerender, el primer pintado ocurre en el servidor y ahí no hay foco que dar. Por eso el aviso se pide en `OnAfterRender`, que es cuando el campo ya vive en el navegador.
 
@@ -251,7 +251,7 @@ Las comprobaciones de siempre de la unidad anterior siguen en pie, y ahora tiene
 | **Tipo** | El `ContentType` del archivo | La extensión y la cabecera que llegan |
 | **Nombre** | El navegador lo pone | El nombre que se guarda se genera, no se copia |
 
-> ⚠️ **Advertencia:** `InputFile` tiene un límite de lectura por defecto: si el fichero es más grande, hay que ampliarlo con `maxAllowedSize` en el `OpenReadStream`. Y recordar que ese límite protege la memoria de tu proceso, no al servidor: la comprobación de recepción sigue siendo suya.
+> ⚠️ **Advertencia:** `InputFile` tiene un límite de lectura por defecto: si el fichero es más grande, hay que ampliarlo con `maxAllowedSize` en el `OpenReadStream`. Y recuerda que ese límite protege la memoria de tu proceso, no al servidor: la comprobación de recepción sigue siendo suya.
 
 📌 **Ejemplo real:** LinkedIn, al subir el currículum: te avisa del tamaño antes de enviar y, si pasa, te dice hasta cuánto puede pesar. El aviso primero, el envío después.
 
@@ -314,7 +314,7 @@ graph LR
 
 > 💡 **Consejo:** el `EditContext` es para reflejar el estado, no para enviar: el envío es cosa de `OnValidSubmit`. Mezclar los dos oficios es como validar dentro del manejador de guardado, que ya sabes que llega tarde.
 
-> 📝 **Nota:** si el evento `OnFieldChanged` llega desde fuera del bucle normal de eventos (una suscripción, un temporizador), el repintado se pide con `InvokeAsync(StateHasChanged)`, el mismo gesto que usaste con las stores del punto 04.
+> 📝 **Nota:** si el evento `OnFieldChanged` llega desde fuera del bucle normal de eventos (una suscripción, un temporizador), el repintado se pide con `InvokeAsync(StateHasChanged)`, el mismo gesto que usaste con las stores del punto 12.
 
 ## 10.7. Buenas prácticas
 
