@@ -100,6 +100,41 @@ app.MapBlazorHub();
 | Script `blazor.server.js` | Maqueta, antes de la sección de scripts | Que el navegador encienda la interactividad |
 | `AddServerSideBlazor` + `MapBlazorHub` | `Program.cs` | Los servicios y la conexión del circuito |
 
+La maqueta es donde se ven las dos piezas que no son código C#: el `HeadOutlet` dentro de `<head>` y el script, colocado justo antes de la sección de scripts.
+
+```cshtml
+@* _Layout.cshtml: lo que se añade a la maqueta que ya tienes *@
+<head>
+    <base href="~/" />
+    <component type="typeof(Microsoft.AspNetCore.Components.Web.HeadOutlet)"
+               render-mode="ServerPrerendered" />
+    @* ... el resto del head de siempre ... *@
+</head>
+
+@* ... el cuerpo de la maqueta ... *@
+
+<script src="_framework/blazor.server.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+```
+
+```mermaid
+graph TD
+    A["Tu proyecto Razor Pages o MVC<br/>ya funcionando"] --> B["_Imports.razor<br/>los @using de los componentes"]
+    A --> C["La maqueta<br/>HeadOutlet y el script"]
+    A --> D["Program.cs<br/>servicios y hub"]
+    B --> E["La página puede usar<br/>la etiqueta component"]
+    C --> E
+    D --> E
+    E --> F["Piezas nuevas<br/>DENTRO DE PÁGINAS VIEJAS"]
+
+    style A fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style C fill:#2196F3,color:#fff
+    style D fill:#2196F3,color:#fff
+    style E fill:#FF9800,color:#fff
+    style F fill:#4CAF50,color:#fff
+```
+
 Y una de las preguntas de siempre: ¿y qué modo le pongo? El Tag Helper admite cinco, y elige el que la página necesita:
 
 | `render-mode` | Qué hace |
@@ -149,6 +184,22 @@ En la visión MVC no cambia el oficio: la misma etiqueta, en la vista `.cshtml` 
 | **Los datos llegan** | Del `PageModel` | Del `ViewModel` que manda el controlador |
 | **Los mismos modos** | Los cinco | Los mismos cinco |
 | **Los mismos `param-`** | Sí | Sí |
+
+```mermaid
+graph LR
+    P["Página Razor<br/>su PageModel"] --> C["La etiqueta component<br/>EN LAS DOS CASAS"]
+    V["Vista de controlador<br/>su ViewModel"] --> C
+    C --> K["Tu componente .razor<br/>MISMO CÓDIGO"]
+    K --> M["Los cinco modos<br/>los mismos"]
+    M --> N["Los param-<br/>los mismos"]
+
+    style P fill:#2196F3,color:#fff
+    style V fill:#FF9800,color:#fff
+    style C fill:#607D8B,color:#fff
+    style K fill:#9C27B0,color:#fff
+    style M fill:#4CAF50,color:#fff
+    style N fill:#4CAF50,color:#fff
+```
 
 Y si además quieres que la aplicación tenga rutas de componente (que un `@page` se pida dentro de tu app MVC), el camino es montar un `App` con su `Router`, servirlo desde una vista `_Host` y dejar una ruta de reserva que lo recoja:
 
