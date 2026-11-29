@@ -210,6 +210,8 @@ graph TD
     style E fill:#4CAF50,color:#fff
 ```
 
+📌 **Ejemplo real:** Spotify. Su aplicación de escritorio es una ventana del sistema que, por dentro, sirve sus propios ficheros y los de su interfaz web: el programa no baja nada de la red, todo sale de la carpeta instalada.
+
 > 📝 **Nota:** el JavaScript funciona dentro de la ventana: hay DOM de verdad, así que tu interop del punto 11 se comporta como en el navegador, con la única diferencia de que no hay barra de direcciones ni red detrás. Lo que no hay es consola: lo que un `console.log` diría en la web, aquí se dice con una salida de depuración.
 
 > ⚠️ **Advertencia:** si la ventana sale en blanco, la lista de comprobación es: ¿el SDK es Razor?, ¿existe el `index.html` con su `<base>`?, ¿aparece `_content/` en la ruta de tu CSS? y ¿el `RootComponent` apunta al `App.razor` de la biblioteca con su selector `#app`?
