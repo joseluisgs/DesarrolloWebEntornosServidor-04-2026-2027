@@ -205,6 +205,8 @@ Lo que hace .NET 10 para que esto funcione bien:
 | Que los usuarios reciban la versión nueva | Publicar: la huella nueva fuerza la descarga |
 | Ver qué ha bajado realmente | **F12** → **Network**, filtrando por `.dll` y `.wasm` |
 
+📌 **Ejemplo real:** Google Maps. La primera vez que visitas una zona tarda en pintar y la siguiente sale al instante, porque el navegador guardó los azulejos; cuando Maps cambia, sus ficheros llegan con dirección nueva y el navegador baja la versión actualizada sin preguntarte nada.
+
 > 🔧 **Truco:** en la pestaña **Network**, recargando dos veces seguidas verás la diferencia: la primera, todo color rojo de descarga; la segunda, casi todo en **disk cache**. Si no es así, alguien está sirviendo esos ficheros sin caché.
 
 > ⚠️ **Advertencia:** cada actualización que toca los ficheros del marco obliga a bajarlos otra vez a tus usuarios. Por eso se versiona con criterio: no publiques por un cambio de una coma.
