@@ -24,6 +24,7 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 14. [Aplicaciones híbridas y mashups: la misma interfaz en varios huéspedes](14-hibridos-mashups-huespedes.md)
 15. [Blazor híbrido en escritorio: alojar componentes con BlazorWebView](15-blazor-hibrido-escritorio.md)
 16. [Autenticación y autorización en componentes](16-autenticacion-componentes.md)
+17. [Pruebas y depuración de componentes](17-pruebas-depuracion.md)
 
 
 ## Proyecto integrador
