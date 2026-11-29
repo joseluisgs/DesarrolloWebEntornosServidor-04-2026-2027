@@ -34,7 +34,7 @@ En este punto aprenderás qué es un mashup, a llamar a APIs externas con sus cl
 
 ## 13.1. Mashups: qué son y de dónde viene el término
 
-Un mashup es una pantalla compuesta con datos que salen de sitios distintos. El término viene de la música: el mashup original mezclaba dos canciones en una, y la web del midio de los años 2000 le robó la palabra para describir las páginas que combinaban, por ejemplo, el mapa de Google con un listado propio.
+Un mashup es una pantalla compuesta con datos que salen de sitios distintos. El término viene de la música: el mashup original mezclaba dos canciones en una, y la web del medio de los años 2000 le robó la palabra para describir las páginas que combinaban, por ejemplo, el mapa de Google con un listado propio.
 
 ```mermaid
 graph TD
@@ -102,7 +102,7 @@ else if (datos is not null) { <p>@datos.Resumen</p> }
 }
 ```
 
-Las reglas del oficio, todas heredadas del punto 8.3 y agravadas aquí: los tres estados (cargando, dato, error), el tiempo de espera puesto a propósito y el error traducido a tu idioma, no al stack trace del tercero.
+Las reglas del oficio, todas heredadas del punto 8.3 y agravadas aquí: los tres estados (cargando, dato, error), el tiempo de espera puesto a propósito y el error traducido a tu idioma, no a la traza de errores del tercero.
 
 > ⚠️ **Advertencia:** un tercero puede fallar a las tres de la mañana de un sábado. Si tu pantalla depende de que conteste, la pantalla depende de un horario que no controlas: siempre con estado de error y siempre con un plan B visible.
 
@@ -194,7 +194,7 @@ Tres frontales de seguridad que viajan juntos: dónde guardas las claves, cuánt
 | `user-secrets` o variables de entorno (desarrollo) | Correcto |
 | En tu servidor y de ahí al tercero | El sitio correcto de verdad |
 
-**Límites.** Los servicios públicos cuantan peticiones: te dan cuatro buenas y después te contestan **429**. Lo viste en la unidad anterior como castigo de tu propia API; aquí lo aplicas a la tuya y lo respetas cuando eres cliente: no martillear al tercero, cachear lo que se pueda y tener un estado preparado para el 429.
+**Límites.** Los servicios públicos cuantifican peticiones: te dan cuatro buenas y después te contestan **429**. Lo viste en la unidad anterior como castigo de tu propia API; ahora lo respetas también cuando eres cliente de otro: no martillear al tercero, guardar en caché lo que se pueda y tener un estado preparado para el 429.
 
 **CORS.** Si tu navegador llama a otro dominio, el tercero tiene que autorizarlo enviando sus cabeceras CORS; si no lo hace, la petición se corta en tu navegador aunque el servicio esté perfecto. Y cuando el tercero no pone claves ni CORS, la respuesta es la de siempre: pasa por tu servidor.
 
@@ -291,7 +291,7 @@ builder.Services.AddAuthentication()
 - **Un plan B por cada fuente**: cargando, dato y error, y el error en tu idioma
 - **Tiempo de espera siempre**: cinco segundos con criterio valen más que un minuto colgado
 - **La clave, en el servidor**: si va al navegador, ya no es una clave
-- **Respeta los 429**: cachea lo cacheable y no martillear al tercero
+- **Respeta los 429**: guarda en caché lo que puedas y deja descansar al tercero
 - **Degradar, no romper**: el hueco de la fuente caída, con aviso y con lo demás en pie
 - **Atribución y licencias**: el mapa, el avatar y el dato de terceros llevan su crédito
 
