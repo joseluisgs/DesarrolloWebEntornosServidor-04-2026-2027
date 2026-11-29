@@ -27,6 +27,7 @@ UD04. Desarrollo de aplicaciones web híbridas y componentes de servidor en .NET
 17. [Pruebas y depuración de componentes](17-pruebas-depuracion.md)
 18. [Optimización del rendimiento de los componentes](18-rendimiento-componentes.md)
 19. [Documentación de la interfaz y despliegue](19-documentacion-despliegue.md)
+20. [Resumen](20-resumen.md)
 
 
 ## Proyecto integrador
