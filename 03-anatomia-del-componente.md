@@ -293,7 +293,7 @@ Primero se registra el servicio en `Program.cs`, con `builder.Services` de toda 
 - **Limpia lo que suscribas**: todo lo que se abre en `OnInitialized` se cierra en `Dispose`
 - **Pide servicios, no los crees**: `@inject` con interfaz, registro en el arranque
 - **No pintes a mano sin motivo**: el motor pinta al terminar el manejador; `StateHasChanged` solo llegando de fuera
-- **Deja el bucle para el archivo**: si `OnAfterRender` te está cambiando estado, paramos y repensamos
+- **Cuidado con el bucle en `OnAfterRender`**: si cambia estado desde ahí, el pintado se dispara solo; para y repiensa el diseño
 
 ## 3.8. Reto: da vida al estado de tu cliente de Funkos
 
@@ -320,7 +320,7 @@ Primero se registra el servicio en `Program.cs`, con `builder.Services` de toda 
 ### 3.8.3. Retos
 
 1. **En papel primero:** termina el dibujo de la pieza y escribe al lado qué tres cosas va a recordar su estado
-2. Crea `Components/TarjetaFunko.razor` con su plantilla: nombre, categoría, precio y un badge de novedad que solo aparezca con `@if` cuando `esNovedad` sea cierto
+2. Crea `Components/TarjetaFunko.razor` con su plantilla: nombre, categoría, precio y un `badge` de novedad que solo aparezca con `@if` cuando `esNovedad` sea cierto
 3. Dale un estado propio: un `bool favorito` y un botón `@onclick` que lo cambie; comprueba con **F12** que al pulsar cambia el marcado y que **no** se genera ninguna petición de documento nueva
 4. Carga los datos en `OnInitializedAsync` desde el repositorio en memoria y enseña `Cargando...` mientras, con el `@if` de la plantilla; comprueba que el texto de carga solo aparece una vez
 5. Añade a la pieza `@implements IDisposable` con un temporizador de un segundo que incremente un contador de visitas de la tarjeta; comprueba que al navegar a otra página el temporizador se cierra (punto de interrupción en `Dispose` o lógica de prueba visible)
@@ -328,7 +328,7 @@ Primero se registra el servicio en `Program.cs`, con `builder.Services` de toda 
 
 **Puntos extra:**
 
-- Haz que el badge de favoritos se pinte con una expresión C# en la plantilla en lugar de con un `@if` duplicado
+- Haz que el `badge` de favoritos se pinte con una expresión C# en la plantilla en lugar de con un `@if` duplicado
 - Añade un segundo botón que filtre el listado del padre y observa en el depurador el orden de `OnInitialized` de cada pieza
 
 ---
@@ -342,7 +342,7 @@ Primero se registra el servicio en `Program.cs`, con `builder.Services` de toda 
 | **Comportamiento** | Manejadores de eventos y métodos del ciclo de vida que el motor llama por su cuenta |
 | **Renderizado** | Árbol nuevo contra árbol anterior: solo cambia el DOM lo que cambió |
 | **Declaración** | `[Parameter]` para lo que entra, directivas para lo que manda, `@code` para su clase |
-| **Comprobado** | Tarjeta con badge por `@if`, carga en `OnInitializedAsync` y `Dispose` cerrando el temporizador; consola sin errores y página **200** |
+| **Comprobado** | Tarjeta con `badge` por `@if`, carga en `OnInitializedAsync` y `Dispose` cerrando el temporizador; consola sin errores y página **200** |
 
 **¿Qué viene después?**
 
