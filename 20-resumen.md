@@ -89,274 +89,247 @@ graph TD
 ### Parte 1: modelos de componentes
 
 #### Punto 00: plantillas y comandos de Blazor
-
-- Plantillas `blazor` y `blazorwasm` con sus opciones (`-int`, `-p`, `-au`), `razorclasslib`, `wpf` y `nunit`
-- Órdenes diarias: `build`, `run --project`, `watch`, `publish`, `test` y `format`
-- El cliente trae sus paquetes con LibMan o npm; las herramientas, con `dotnet tool`
-
-📌 **Ejemplo real:** La propia guía, que es lo que abres el día del examen.
+- **Plantillas `blazor` y `blazorwasm`:** con sus opciones `-int`, `-p` y `-au`; también `razorclasslib`, `wpf` y `nunit`
+- **Órdenes diarias:** `build`, `run --project`, `watch`, `publish`, `test` y `format`
+- **LibMan y npm:** el CSS y el JavaScript del cliente; las herramientas, con `dotnet tool`
+- 📌 **Ejemplo real:** La propia guía, que es lo que abres el día del examen antes de tocar nada.
 
 #### Punto 01: arquitectura de componentes
-
-- Un componente es plantilla, estado y comportamiento; la página de siempre, solo pinta
-- Tres casas donde corre la lógica: servidor, cliente e híbrido
-- Redirección de ejecución: el servidor devuelve HTML o devuelve un proceso
-- Ciclo de una petición: recibido, renderizado, enviado y vuelta a pintar
-
-📌 **Ejemplo real:** Amazon y su carrusel: servidor para la página, componente vivo para lo que se mueve.
+- **Componente frente a página:** el componente guarda estado y vive más allá de la petición; la página solo pinta
+- **Tres casas:** la lógica puede vivir en el servidor, en el cliente o en un huésped propio
+- **Redirección de ejecución:** el servidor devuelve un documento terminado o devuelve un proceso vivo
+- **Ciclo de una petición:** recibido, renderizado, enviado y vuelta a pintar
+- 📌 **Ejemplo real:** Amazon y su carrusel: servidor para la página, componente vivo para lo que se mueve.
 
 #### Punto 02: el modelo unificado
-
-- Un solo tipo de proyecto con cuatro modos de render; la etiqueta `@rendermode` decide página a página
-- Prerender: el servidor pinta mientras el cliente se levanta; `blazor.web.js` arranca la fiesta
-- En .NET 10 el script va con huella y la plantilla trae `NotFound.razor` y su `ReconnectModal`
-
-📌 **Ejemplo real:** YouTube, con pantallas que bastan con leer y otras que responden solas.
+- **Un proyecto, cuatro modos:** Static SSR, Interactive Server, Interactive WebAssembly e Interactive Auto
+- **`@rendermode`:** la etiqueta que decide el modo página a página
+- **Prerender:** el servidor pinta mientras el cliente se levanta; `blazor.web.js` arranca la fiesta
+- **.NET 10:** el script va con huella y la plantilla trae `NotFound.razor` y su `ReconnectModal`
+- 📌 **Ejemplo real:** YouTube, con pantallas que bastan con leer y otras que responden solas.
 
 #### Punto 03: anatomía de un componente
-
-- Plantilla con `@if` y `@foreach`, estado que obliga a repintar y comportamiento con sus manejadores
-- Ciclo de vida: `OnInitialized`, `OnParametersSet`, `OnAfterRender` y `Dispose`
-- Repintado por comparación de árboles; `StateHasChanged` solo llegando de fuera
-- Declaración: `[Parameter]`, directivas y bloque `@code`; servicios, con `@inject`
-
-📌 **Ejemplo real:** Instagram y su contador de likes: un dato cambia y la pieza se repinta sola.
+- **Las tres partes:** plantilla con `@if` y `@foreach`, estado que obliga a repintar y comportamiento con manejadores
+- **Ciclo de vida:** `OnInitialized`, `OnParametersSet`, `OnAfterRender` y `Dispose`
+- **Repintado:** comparación de árboles; `StateHasChanged` solo llegando de fuera del manejador
+- **Declaración:** `[Parameter]`, directivas y bloque `@code`; los servicios, con `@inject`
+- 📌 **Ejemplo real:** Instagram y su contador de likes: un dato cambia y la pieza se repinta sola.
 
 #### Punto 04: componentes reutilizables
-
-- Baja con datos (`[Parameter]`), sube con avisos (`EventCallback`)
-- Huecos de contenido con `RenderFragment`; `@key` para que el estado siga a su elemento
-- Estilos aislados en `.razor.css` con `::deep`
-
-📌 **Ejemplo real:** Discord y sus cuatro zonas, cada una con su pieza y su contrato.
+- **Baja con datos, sube con avisos:** `[Parameter]` hacia abajo y `EventCallback` hacia arriba
+- **Huecos de contenido:** `RenderFragment` para lo que otro componente escribe dentro
+- **`@key`:** la identidad que mantiene el estado pegado a su elemento en las listas
+- **Estilos aislados:** `.razor.css` con alcance propio y `::deep` para lo del hijo
+- 📌 **Ejemplo real:** Discord y sus cuatro zonas, cada una con su pieza y su contrato.
 
 #### Punto 05: enlazado de datos y eventos
-
-- `@bind` en dos sentidos con su evento configurable (`@bind:event`, `@bind:after`)
-- Eventos del navegador con sus manejadores y versiones asíncronas
-- Estructura dinámica con `@if` y `@foreach`, quitando por referencia; expresiones cortas en la plantilla
-
-📌 **Ejemplo real:** El buscador de YouTube, que afina con cada tecla sin enviar nada.
+- **`@bind`:** los dos sentidos con su evento configurable (`@bind:event`, `@bind:after`)
+- **Eventos del navegador:** `@onclick`, `@oninput` y `@onkeydown` con sus manejadores asíncronos
+- **Estructura dinámica:** `@if` y `@foreach` añaden y quitan; se quita por referencia, no por índice
+- **Expresiones:** se calculan en cada pintada; lo que crece, sube a `@code`
+- 📌 **Ejemplo real:** El buscador de YouTube, que afina con cada tecla sin enviar nada.
 
 ### Parte 2: navegación y ejecución
 
 #### Punto 06: enrutamiento, maquetas y navegación
-
-- `@page` convierte componente en dirección; el `Router` casea la URL y entrega su `RouteView`
-- Parámetros de ruta con restricciones (`{Id:long}`), query con `[SupplyParameterFromQuery]`
-- `NavLink` con su `active` y `NavigateTo` sin recargas; maqueta con `@Body` y secciones
-- La 404 con `NotFoundPage` en dos puertas: enrutador y middleware de códigos
-
-📌 **Ejemplo real:** YouTube: la ruta dice que se abre el reproductor y la query, qué vídeo.
+- **`@page`:** convierte el componente en dirección; el `Router` casea la URL y entrega su `RouteView`
+- **Parámetros y query:** restricciones como `{Id:long}` y `[SupplyParameterFromQuery]`
+- **Navegación sin recargas:** `NavLink` con su `active` y `NavigateTo` con la navegación mejorada
+- **Maqueta y secciones:** `@Body`, `@layout` excepcional y `SectionOutlet` con `SectionContent`
+- **La 404:** `NotFoundPage` para la ruta y el middleware para la dirección tecleada
+- 📌 **Ejemplo real:** YouTube: la ruta dice que se abre el reproductor y la query, qué vídeo.
 
 #### Punto 07: servidor, circuitos y SignalR
-
-- La lógica vive en el servidor; el navegador avisa y aplica diferencias
-- El circuito es la sesión de cada pestaña: guarda componentes y estado mientras dure
-- SignalR por debajo: eventos suben, lotes de render bajan, latidos en las dos direcciones
-- F5 es circuito nuevo; reconexión a tiempo con estado, si no, estado fuera
-
-📌 **Ejemplo real:** El chat de un directo: la conversación viva sin recargar nunca.
+- **Circuito:** la sesión viva de una pestaña, con sus componentes y su estado
+- **Lo que viaja:** eventos que suben y lotes de render que bajan, con latidos en las dos direcciones
+- **Desconexiones:** reconexión a tiempo con estado; si se pasa, circuito nuevo y estado fuera
+- **Coste:** no se paga al cargar: se paga en memoria por cada circuito abierto
+- 📌 **Ejemplo real:** El chat de un directo: la conversación viva sin recargar nunca.
 
 #### Punto 08: WebAssembly y consumo de APIs
-
-- Arranque: HTML con splash, descarga del motor y de tus DLL, `Program.cs` en el navegador
-- `HttpClient` con sus tres estados: cargando, dato y error traducido
-- Descarga con caché por huella; PWA instalable que arranca sin red (los ficheros, no tus datos)
-- La lógica que baja, se puede leer con F12: lo sensible se queda en el servidor
-
-📌 **Ejemplo real:** AulaChat, cliente que baja su programa y habla con su servidor con tres segundos de espera.
+- **Arranque:** HTML con splash, descarga del motor y de tus DLL, `Program.cs` en el navegador
+- **API desde el componente:** `HttpClient` con sus tres estados: cargando, dato y error traducido
+- **Descarga y caché:** direcciones con huella; PWA instalable que arranca sin red los ficheros, no tus datos
+- **La lógica que baja, se puede leer con F12:** lo sensible se queda en el servidor
+- 📌 **Ejemplo real:** AulaChat, cliente que baja su programa y habla con su servidor con tres segundos de espera.
 
 #### Punto 09: convivencia con páginas y controladores
-
-- `<component type render-mode param-...>` mete piezas en páginas Razor y vistas MVC
-- Cinco modos para el embebido; `ServerPrerendered` es el de casa
-- Preparación única: `_Imports.razor`, `HeadOutlet` y script en la maqueta, `AddServerSideBlazor` y `MapBlazorHub`
-- Migrar por partes: lo nuevo como componente, lo interactivo primero, lo viejo al tocarse
-
-📌 **Ejemplo real:** Amazon: página de servidor de toda la vida con un carrusel vivo dentro.
+- **La etiqueta `<component>`:** con `type`, `render-mode` y `param-` para meter piezas en páginas y vistas
+- **Cinco modos para el embebido:** `ServerPrerendered` es el de casa
+- **Preparación única:** `_Imports.razor`, `HeadOutlet` y script en la maqueta, `AddServerSideBlazor` y `MapBlazorHub`
+- **Migrar por partes:** lo nuevo como componente, lo interactivo primero, lo viejo al tocarse
+- 📌 **Ejemplo real:** Amazon: página de servidor de toda la vida con un carrusel vivo dentro.
 
 ### Parte 3: interfaz viva
 
 #### Punto 10: formularios y validación
-
-- `EditForm` con `DataAnnotationsValidator` y campos `Input*`; solo envía con `OnValidSubmit`
-- La validación corre donde vive el componente, y en el servidor se repite (respuesta **422**)
-- Mensajes junto al campo, resumen arriba, foco con `FocusAsync`; ficheros con `InputFile` y límite
-- `EditContext` y `OnFieldChanged` sostienen el estado en vivo mientras se teclea
-
-📌 **Ejemplo real:** Amazon guardando una dirección: avisos pegados al campo y envío solo al completo.
+- **`EditForm`:** con `DataAnnotationsValidator` y campos `Input*`; solo envía con `OnValidSubmit`
+- **Dónde se valida:** donde vive el componente, y en el servidor otra vez antes de guardar con **422**
+- **Mensajes y foco:** `ValidationMessage` junto al campo, `ValidationSummary` arriba y `FocusAsync` al error
+- **Ficheros:** `InputFile` con su límite en cliente y la validación real en recepción
+- **`EditContext`:** `OnFieldChanged` sostiene el estado en vivo mientras se teclea
+- 📌 **Ejemplo real:** Amazon guardando una dirección: avisos pegados al campo y envío solo al completo.
 
 #### Punto 11: interoperabilidad con JavaScript
-
-- `IJSRuntime` de C# a JavaScript; `[JSInvokable]` y `DotNetObjectReference` de vuelta
-- Módulos ES importados desde `OnAfterRender(primerPintado)`
-- Sin interop en prerender; llamadas por gesto, no por tecla; `JSException` traducida a aviso
-
-📌 **Ejemplo real:** AulaChat y sus funciones de scroll y foco, llamadas desde C#.
+- **`IJSRuntime`:** `InvokeAsync` e `InvokeVoidAsync` de C# a JavaScript
+- **La vuelta:** `[JSInvokable]` con `DotNetObjectReference`, liberado en el desmontaje
+- **Módulos ES:** importados desde `OnAfterRender` con `primerPintado`
+- **Precauciones:** sin interop durante el prerender, llamadas por gesto y `JSException` traducida a aviso
+- 📌 **Ejemplo real:** AulaChat y sus funciones de scroll y foco, llamadas desde C#.
 
 #### Punto 12: comunicación multinivel y store
-
-- La cascada (`CascadingValue`/`[CascadingParameter]`) baja datos; la profundidad, se paga
-- Store central: fuente única, lectura por suscripción, escritura por acciones
-- Persistencia por huésped: base de datos para datos, almacén del navegador para comodidades
-- Servicio si no hay estado, cascada si baja, store si hay estado que cambia
-
-📌 **Ejemplo real:** La cesta de Amazon: una sola cesta que miran cabecera, producto y checkout.
+- **Cascada:** `CascadingValue` y `[CascadingParameter]` bajan datos; la profundidad, se paga
+- **Store central:** fuente única, lectura por suscripción y escritura por acciones
+- **Persistencia:** base de datos para datos; el almacén del huésped, para comodidades
+- **La elección:** servicio si no hay estado, cascada si baja, store si hay estado que cambia
+- 📌 **Ejemplo real:** La cesta de Amazon: una sola cesta que miran cabecera, producto y checkout.
 
 ### Parte 4: terceros, híbrido y seguridad
 
 #### Punto 13: servicios de terceros
-
-- Mashup: una pantalla con datos de muchos orígenes que el usuario no descompone
-- Tiempos de espera, fallo por fuente y degradación elegante; claves en el servidor; CORS y **429**
-- DiceBear con respaldo de iniciales; mapa con LibMan y su `redimensionar()`
-- Cuenta externa: redirección y canje entre servidores
-
-📌 **Ejemplo real:** AulaChat con sus avatares de DiceBear y sus iniciales de emergencia.
+- **Mashup:** una pantalla con datos de orígenes distintos que el usuario no descompone
+- **Frente al tercero:** tiempo de espera, fallo por fuente y degradación elegante
+- **Claves y CORS:** la clave vive en el servidor; el CORS lo autoriza el tercero o pasas por tu API
+- **DiceBear y el mapa:** respaldo de iniciales y `redimensionar()` cuando cambia el hueco
+- **Cuenta externa:** redirección y canje entre servidores; la contraseña nunca pasa por tu app
+- 📌 **Ejemplo real:** AulaChat con sus avatares de DiceBear y sus iniciales de emergencia.
 
 #### Punto 14: aplicaciones híbridas y huéspedes
-
-- Híbrido es salir del navegador: la misma biblioteca en varias casas
-- La RCL comparte componentes, stores y estilos (`_content/...`); cada huésped, su arranque y su config
-- Capacidades como interfaz: la biblioteca pide, el huésped implementa
-
-📌 **Ejemplo real:** AulaChat, con su biblioteca montada en el navegador y en su ventana.
+- **Híbrido:** salir del navegador; la misma biblioteca de componentes en varias casas
+- **La RCL:** componentes, stores y estilos compartidos por la ruta `_content/...`
+- **Cada huésped:** su arranque, su configuración y sus servicios; nada de eso se comparte
+- **Capacidades como interfaz:** la biblioteca pide y el huésped implementa y registra
+- 📌 **Ejemplo real:** AulaChat, con su biblioteca montada en el navegador y en su ventana.
 
 #### Punto 15: BlazorWebView en escritorio
-
-- El control que pinta componentes sobre WebView2 dentro de una ventana de Windows
-- Proyecto WPF con SDK Razor, TFM con versión de Windows y `AddWpfBlazorWebView()`
-- El proveedor de servicios, antes que la ventana; `HostPage` con `blazor.webview.js`
-
-📌 **Ejemplo real:** La ventana de escritorio de AulaChat, con la misma biblioteca de siempre.
+- **El control:** `BlazorWebView` pinta componentes sobre WebView2 dentro de la ventana
+- **El proyecto:** SDK Razor, TFM con versión de Windows y `AddWpfBlazorWebView()` antes que la ventana
+- **El arranque:** proveedor de servicios construido primero y la ventana después
+- **Los recursos:** `wwwroot` propio, `_content/...` de la biblioteca y `blazor.webview.js`
+- 📌 **Ejemplo real:** La ventana de escritorio de AulaChat, con la misma biblioteca de siempre.
 
 #### Punto 16: autenticación en componentes
-
-- El estado de Identity baja en cascada con `CascadingAuthenticationState`
-- `AuthorizeView` pinta por usuario, rol o política sin `if` a mano
-- Candado de ruta con `AuthorizeRouteView` y `@attribute [Authorize]`
-- Cookie para mismo origen; token para cliente separado, con su riesgo de almacenamiento
-
-📌 **Ejemplo real:** Tu banco, que sabe quién eres en todas sus pantallas sin que se lo pases.
+- **El estado que baja:** `CascadingAuthenticationState` reparte quién es el usuario
+- **`AuthorizeView`:** pinta por usuario, rol o política sin un solo `if` a mano
+- **Candado de ruta:** `AuthorizeRouteView` con `@attribute [Authorize]` para quien teclea la dirección
+- **Cookie o token:** mismo origen con cookie; cliente separado con `Authorization: Bearer`
+- 📌 **Ejemplo real:** Tu banco, que sabe quién eres en todas sus pantallas sin que se lo pases.
 
 ### Parte 5: calidad y entrega
 
 #### Punto 17: pruebas y depuración
-
-- Se prueba el comportamiento con bUnit: `RenderComponent`, `Find` y sus disparos
-- Servicios falsos contra la interfaz; las stores, con acción y observable
-- Tres frentes de depuración: servidor con depurador, navegador con F12, escritorio con salida
-- `ErrorBoundary` por zonas con su `Reintentar`
-
-📌 **Ejemplo real:** AulaChat con su `StoreFalsa`, pidiendo a sus componentes todo lo que quieren oír.
+- **bUnit:** `RenderComponent`, `Find` y sus disparos montan la pieza sin navegador
+- **Falsos:** servicios y stores de mentira contra la interfaz, puestos antes de montar
+- **Tres frentes:** servidor con depurador, navegador con F12 y escritorio con su salida
+- **`ErrorBoundary`:** atrapa su rama, pinta su `ErrorContent` y se recupera con `Recover`
+- 📌 **Ejemplo real:** AulaChat con su `StoreFalsa`, pidiendo a sus componentes todo lo que quieren oír.
 
 #### Punto 18: optimización del rendimiento
-
-- Mide antes de optimizar: causas de pintado de más y sus palancas
-- `Virtualize` para listas inmensas; `BlazorWebAssemblyLazyLoad` con `OnNavigateAsync`
-- Poda y AOT con números comparados; la memoria, con `Dispose` y caducidad
-
-📌 **Ejemplo real:** Google Sheets, que pinta las celdas del área visible y no el millón.
+- **Mide antes:** pintadas de más, listas inmensas y peso de descarga, con número en la mano
+- **Virtualización:** la lista pinta solo lo visible y pide datos por trozos
+- **Carga diferida:** `BlazorWebAssemblyLazyLoad` con `OnNavigateAsync` y `LazyAssemblyLoader`
+- **Poda y AOT:** menos peso contra más tiempo de compilación; se comparan y se dejan si compensan
+- **Memoria:** derivado calculado, red caducada y suscripciones con su `Dispose`
+- 📌 **Ejemplo real:** Google Sheets, que pinta las celdas del área visible y no el millón.
 
 #### Punto 19: documentación y despliegue
-
-- `///` en parámetros y avisos, con ejemplo copiable en el catálogo
-- Accesibilidad: semántica real, etiquetas ligadas, foco y texto alternativo
-- Publicar: servidor a ejecutable o contenedor, cliente a sitio estático, escritorio a `.exe`
-
-📌 **Ejemplo real:** La documentación de AulaChat, con su carpeta `docs/` explicando cada pieza.
+- **Contrato documentado:** `///` en parámetros y avisos, con ejemplo copiable en el catálogo
+- **Accesibilidad:** semántica real, etiquetas ligadas, foco con dirección y texto alternativo
+- **Publicar por modo:** servidor a ejecutable o contenedor, cliente a sitio estático, escritorio a `.exe`
+- **Sobre lo publicado:** se comprueba siempre en la carpeta de `publish`, no en la de desarrollo
+- 📌 **Ejemplo real:** La documentación de AulaChat, con su carpeta `docs/` explicando cada pieza.
 
 ## 20.3. Herramientas y perfiles
 
 ### SDK y CLI
-
-- **`dotnet new blazor` / `blazorwasm`**: crear las aplicaciones con sus modos (`-int`, `-p`, `-au`)
-- **`dotnet new razorclasslib` / `wpf` / `nunit`**: la biblioteca compartida, el huésped y los tests
-- **`dotnet build` / `run` / `watch`**: compilar, ejecutar y desarrollar con recarga
-- **`dotnet publish`**: publicar por modo; `-r win-x64` para el escritorio
-- **`dotnet test`**: los tests de componentes y de stores
-- **`libman`**: las librerías del cliente (con `dotnet tool install -g Microsoft.Web.LibraryManager.Cli`)
+- **`dotnet new`**: Crea proyectos a partir de plantillas (`blazor`, `blazorwasm`, `razorclasslib`, `wpf`, `nunit`)
+- **`dotnet build`**: Compila y avisa de errores y advertencias
+- **`dotnet run`**: Compila si hace falta y arranca la aplicación; necesita `--project` con varios proyectos
+- **`dotnet watch`**: Arranca y reconstruye al guardar un fichero
+- **`dotnet publish`**: Deja una carpeta lista para el servidor o un sitio estático
+- **`dotnet test`**: Ejecuta las pruebas; admite `--filter` y `--collect` de cobertura
+- **`dotnet tool install -g`**: Herramientas globales como LibMan
+- **`libman init/install/restore`**: Librerías del cliente en `libman.json`
+- **`npm init/install/audit`**: El camino del cliente cuando hay build de por medio
 
 ### NuGet (paquetes habituales)
-
-- **`bunit`**, **NUnit**, **FluentAssertions**, **Moq**, **coverlet.collector**: la caja de pruebas
-- **`System.Reactive`**: la capa reactiva de las stores
-- **`Microsoft.AspNetCore.Components.WebView.Wpf`**: el `BlazorWebView` del escritorio
-- **`Microsoft.AspNetCore.Authentication.Google`**: entrada con cuenta externa
+- **bUnit** - Monta componentes en memoria para probarlos sin navegador
+- **NUnit** + **NUnit3TestAdapter** + **Microsoft.NET.Test.Sdk** - Motor de pruebas
+- **FluentAssertions** - Aserciones legibles en las pruebas
+- **Moq** - Servicios falsos contra la interfaz
+- **coverlet.collector** - Cobertura de código
+- **System.Reactive** - La capa reactiva de las stores centrales
+- **Microsoft.AspNetCore.Components.WebView.Wpf** - El `BlazorWebView` del escritorio
+- **Microsoft.AspNetCore.Authentication.Google** - Entrada con cuenta externa
 
 ### IDE
-
-- **JetBrains Rider**: el IDE principal de la casa, con su depurador para los tres frentes
-- **Visual Studio** y **Visual Studio Code**: alternativas; el navegador, con su **F12** de siempre
+- **JetBrains Rider:** IDE principal del ciclo, para C# y .NET; de la misma familia que IntelliJ, PyCharm, CLion y WebStorm
+- **Visual Studio Code:** alternativa ligera y multiplataforma, con las mismas ideas de depuración
 
 ## 20.4. Errores comunes a evitar
 
 | Error | Por qué está mal | Cómo evitarlo |
-|---|---|---|
-| La pantalla no abre por URL | Le falta `@page` | Directiva de ruta en cada pantalla que se pida |
-| El embebido pinta pero no obedece | Falta `MapBlazorHub` o el script en la maqueta | El orden del 9.2, comprobado al arrancar |
-| Se pierde el estado al recargar | Vivía en el circuito o en la store | Persistir lo que importa en su sitio |
-| Pintadas sin parar | Estado cambiado en `OnAfterRender` | Estado solo en manejadores |
-| Fugas de memoria | Suscripciones o referencias sin liberar | `Dispose` / `DisposeAsync` siempre |
-| Ventana de escritorio en blanco | SDK plano en el proyecto WPF | `Microsoft.NET.Sdk.Razor` y TFM con versión de Windows |
-| Clave de tercero en el cliente | Cualquiera la lee con F12 | En el servidor o en `user-secrets` |
-| Solo validación en el cliente | Es manipulable | Revalidar en el servidor y responder **422** |
-| Estado que se cambia de fila | Lista sin `@key` | Clave por elemento en toda lista que cambia |
-| Interop que revienta al abrir | No hay navegador en el prerender | Interop en `OnAfterRender` con `primerPintado` |
+|-------|------------------|---------------|
+| Pantalla sin `@page` | No se puede pedir en la barra de direcciones | Directiva de ruta en cada pantalla |
+| Componente embebido que pinta y no obedece | Falta `MapBlazorHub` o el script en la maqueta | El orden del punto 9.2, comprobado al arrancar |
+| Estado guardado solo en el circuito | F5 es un circuito nuevo y se pierde | Persistir lo que importa en su sitio |
+| Estado cambiado dentro de `OnAfterRender` | Bucle de pintadas sin parar | Estado solo en manejadores |
+| Suscripciones y referencias sin liberar | Fugas de memoria silenciosas | `Dispose` y `DisposeAsync` siempre |
+| Proyecto WPF con SDK plano | No hay manifiesto de ficheros estáticos y la ventana sale en blanco | `Microsoft.NET.Sdk.Razor` y TFM con versión de Windows |
+| Clave de tercero escrita en el cliente | Cualquiera la lee con F12 | En el servidor o en `user-secrets` en desarrollo |
+| Validar solo en el cliente | Es manipulable con F12 o a peticiones | Revalidar en el servidor y responder **422** |
+| Lista sin `@key` | El estado se cambia de fila al reordenar | Clave por elemento en toda lista que cambia |
+| Interop llamada durante el prerender | No hay navegador y revienta la `JSException` | `OnAfterRender` con `primerPintado` |
+| Claves y URLs dentro de la biblioteca | El huésped de al lado no puede usarlas | La biblioteca pide por interfaz; el huésped, configura |
+| Botón hecho de `div` con `@onclick` | Inoperable con teclado e invisible para el lector | Elementos nativos: `button`, etiquetas ligadas |
 
 ## 20.5. Checklist de supervivencia
 
-Antes de dar por cerrado el tema, asegúrate de poder responder **SÍ** a estas preguntas:
+Antes de dar por cerrada la unidad, asegúrate de poder responder **SÍ** a estas preguntas:
 
 ### Parte 1: modelos de componentes
-
-- [ ] ¿Sabes qué es un componente y qué tres partes tiene?
-- [ ] ¿Puedes nombrar los cuatro modos de render y decir dónde corre cada uno?
-- [ ] ¿Sabes qué es un circuito y qué sobrevive a F5?
-- [ ] ¿Sabes montar un `EditForm` que solo envíe con los datos validados?
+- [ ] ¿Distingo una página de un componente y nombro sus tres partes?
+- [ ] ¿Nombro los cuatro modos de render y digo dónde corre cada uno?
+- [ ] ¿Sigo el ciclo de una petición y sé qué sobrevive a F5 en el modo servidor?
+- [ ] ¿Monto un `EditForm` que solo envía con los datos validados?
 
 ### Parte 2: navegación y ejecución
-
-- [ ] ¿Sabes qué hace `@page` y qué pasa si no la pones?
-- [ ] ¿Sabes leer una URL y señalar su ruta, su query y su identificador?
-- [ ] ¿Sabes por qué el modo servidor manda diferencias y no la página entera?
-- [ ] ¿Sabes meter un componente en una página Razor y en una vista MVC?
+- [ ] ¿Doy dirección con `@page` y leo una URL con su ruta, su query y su identificador?
+- [ ] ¿Explico por qué el modo servidor manda diferencias y no la página entera?
+- [ ] ¿Meto un componente en una página Razor y en una vista de controlador?
+- [ ] ¿Protejo una pantalla y sé qué ve alguien que teclea su dirección sin entrar?
 
 ### Parte 3: interfaz viva
-
-- [ ] ¿Sabes llamar a JavaScript y volver a C# en las dos direcciones?
-- [ ] ¿Sabes por qué la interop no funciona durante el prerender?
-- [ ] ¿Sabes cuándo toca servicio inyectado, cuándo cascada y cuándo store?
-- [ ] ¿Sabes qué debe guardarse en base de datos y qué en el navegador?
+- [ ] ¿Llamo a JavaScript y vuelvo a C# en las dos direcciones con sus recursos liberados?
+- [ ] ¿Explico por qué la interop no funciona durante el prerender?
+- [ ] ¿Elijo entre servicio, cascada y store para un estado concreto?
+- [ ] ¿Sé qué va a base de datos y qué al almacén del navegador?
 
 ### Parte 4: terceros, híbrido y seguridad
-
-- [ ] ¿Sabes qué es un mashup y qué le pides a un tercero antes de usarlo?
-- [ ] ¿Sabes por qué una clave nunca puede viajar al navegador?
-- [ ] ¿Sabes qué comparte una biblioteca RCL y qué es de cada huésped?
-- [ ] ¿Sabes por qué un botón oculto no protege nada?
+- [ ] ¿Integro un tercero con tiempo de espera, fallo por fuente y respaldo?
+- [ ] ¿Mantengo las claves fuera del cliente y respeto CORS y límites?
+- [ ] ¿Reparto componentes entre biblioteca y huéspedes sin preguntas de plataforma?
+- [ ] ¿Monto un `BlazorWebView` que arranca con su proveedor antes que la ventana?
 
 ### Parte 5: calidad y entrega
+- [ ] ¿Pruebo componentes con bUnit y pongo servicios falsos por delante?
+- [ ] ¿Depuro en los tres frentes: servidor, navegador y escritorio?
+- [ ] ¿Mido antes de optimizar: cuento nodos, pintadas y peso?
+- [ ] ¿Publico los tres modos y sé qué necesita el equipo destino de cada uno?
 
-- [ ] ¿Sabes montar un componente con bUnit y ponerle un servicio falso?
-- [ ] ¿Sabes qué mirar en cada frente de depuración?
-- [ ] ¿Sabes qué palanca tocar cuando la interfaz pinta de más?
-- [ ] ¿Sabes qué sale de `dotnet publish` en cada modo?
-
-> 🔧 **Truco:** si alguna respuesta te hace dudar, no vuelvas a leer el resumen: abre directamente ese punto. El resumen es el mapa; el punto, el terreno.
+> 🔧 **Truco:** la mejor forma de aprender es practicando: no leas solo los apuntes, abre el IDE, monta el proyecto del punto y pásate la comprobación con `curl` o con F12 hasta que la respuesta sea la que esperabas.
 
 ## 20.6. Glosario de términos
 
 | Término | Definición |
 |---------|------------|
-| **Componente** | Pieza de interfaz con plantilla, estado y comportamiento, en un fichero `.razor` |
-| **Render mode** | Dónde y cuándo se ejecuta un componente: estático, servidor, cliente o auto |
+| **Componente** | Pieza de interfaz con plantilla, estado y comportamiento en un `.razor` |
+| **Render mode** | Dónde y cuándo se ejecuta: estático, servidor, cliente o auto |
 | **Prerender** | Pintado inicial en el servidor mientras el cliente se prepara |
 | **Circuito** | Sesión viva de un usuario en el modo servidor, con sus componentes y estado |
-| **Lote de render** | Conjunto de diferencias que viajan al navegador tras un manejador |
+| **Lote de render** | Diferencias que viajan al navegador tras un manejador |
 | **Store** | Fuente única de estado con lectura por suscripción y escritura por acciones |
-| **Cascada** | Valor que baja por la rama con `CascadingValue` sin que los intermedios lo pasen |
+| **Cascada** | Valor que baja por la rama con `CascadingValue` sin pasarlo a mano |
 | **Interop** | Frontera entre C# y JavaScript, en las dos direcciones |
 | **RCL** | Biblioteca de clases de Razor: componentes compartidos por varios huéspedes |
 | **Huésped** | El contenedor que arranca y sirve la interfaz: navegador, escritorio o dispositivo |
@@ -366,6 +339,10 @@ Antes de dar por cerrado el tema, asegúrate de poder responder **SÍ** a estas 
 | **`AuthorizeView`** | Componente que pinta distinto según usuario, rol o política |
 | **Token** | Credencial que el cliente lleva en cada petición cuando no hay sesión por cookie |
 | **Virtualización** | Pintado de solo lo visible en listas largas, pidiendo datos por trozos |
+| **`EditContext`** | El contexto que conoce cada campo del formulario y avisa de sus cambios |
+| **`ErrorBoundary`** | Componente que atrapa el fallo de su rama y ofrece su salida de emergencia |
+| **Carga diferida** | Ensamblados que se bajan cuando el usuario pide su pantalla |
+| **Catálogo** | El listado de componentes con sus parámetros, avisos y ejemplo de uso |
 
 ## 20.7. Ejercicios de repaso
 
@@ -374,7 +351,7 @@ Antes de dar por cerrado el tema, asegúrate de poder responder **SÍ** a estas 
 3. **El ciclo:** escribe en papel las cuatro fases de una petición de componente y di en qué fase está la página cuando la ves en F12.
 4. **Formulario:** monta un alta con `EditForm`, tres campos con su `ValidationMessage` y comprueba que un envío inválido no genera petición.
 5. **Frontera:** llama a una función de JavaScript desde C# y vuelve a C# con `[JSInvokable]`; anota en qué momento exacto se libera la referencia.
-6. **Store:** pasa un contador a una store y sincónala con tres piezas sin parentesco; comprueba que F5 la pone a cero.
+6. **Store:** pasa un contador a una store y sincronízala con tres piezas sin parentesco; comprueba que F5 la pone a cero.
 7. **Terceros:** integra un servicio externo con tiempo de espera y respaldo; simula su caída y describe qué ve el usuario.
 8. **Candado:** protege una pantalla con `@attribute [Authorize]` y comprueba la redirección tecleando la URL sin entrar.
 9. **Medidas:** recuenta los nodos de tu listado antes y después de `Virtualize` y anota las dos cifras.
