@@ -92,6 +92,15 @@ sequenceDiagram
     Note over N: A partir de aquí, sin red<br/>para lo que es solo interfaz
 ```
 
+Si el nombre WebAssembly aún te suena raro, su definición está en el apartado 1.2; lo que importa aquí es el orden en que bajan los ficheros, porque son los que se ven en la pestaña **Network** de la primera carga:
+
+| Fichero | Qué es | Cuándo baja |
+|---|---|---|
+| `index.html` | La carcasa: el hueco de la interfaz, el aviso de error y el script de arranque | Siempre, en cada petición |
+| `blazor.webassembly.[huella].js` | El arrancador: pide el motor y tus ensamblados y enciende .NET | La primera visita |
+| `dotnet.native.[huella].wasm` | El motor de .NET, ya compilado a WebAssembly | La primera visita; después, la caché |
+| `TuProyecto.[huella].wasm` | Tus ensamblados: en .NET 10 bajan con extensión `.wasm`, no `.dll` | La primera visita; después, la caché |
+
 📌 **Ejemplo real:** Google Maps. La primera visita cuesta un rato de carga; después, mover el mapa y cambiar de vista responde local, sin esperas. El mismo contrato tiene este modo: se paga al principio y se cobra después.
 
 > ⚠️ **Advertencia:** todo lo que compilas en modo cliente baja al navegador: con F12 se puede ver el código intermedio de tu aplicación. No es un problema de seguridad en sí mismo, pero la lógica que no debe conocer nadie (precios de coste, reglas secretas, permisos) se queda en el servidor, hablando con tu API.
