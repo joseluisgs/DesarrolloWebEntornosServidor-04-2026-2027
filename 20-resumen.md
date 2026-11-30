@@ -145,6 +145,8 @@ graph TD
 ### Arquitectura de componentes
 - **Componente frente a página:** el componente guarda estado y vive más allá de la petición; la página solo pinta
 - **Tres casas:** la lógica puede vivir en el servidor, en el cliente o en un huésped propio
+- **El servidor:** máquina encendida que atiende peticiones HTTP; que la lógica corra ahí significa que tus métodos se ejecutan en él y el navegador solo pinta
+- **WebAssembly:** formato de instrucciones binarias que el navegador ejecuta en su máquina virtual; no es lenguaje ni framework, es la plataforma donde corre el cliente Blazor
 - **Redirección de ejecución:** el servidor devuelve un documento terminado o devuelve un proceso vivo
 - **Ciclo de una petición:** recibido, renderizado, enviado y vuelta a pintar
 
@@ -336,6 +338,8 @@ Antes de dar por cerrado el tema, asegúrate de poder responder **SÍ** a estas 
 | Término | Definición |
 |---------|------------|
 | **Componente** | Pieza de interfaz con plantilla, estado y comportamiento en un `.razor` |
+| **Servidor** | Máquina encendida que atiende peticiones HTTP; en modo servidor, ahí se ejecutan tus métodos y el navegador solo pinta |
+| **WebAssembly** | Formato de instrucciones binarias que el navegador ejecuta en su máquina virtual; el motor donde corre el cliente Blazor |
 | **Render mode** | Dónde y cuándo se ejecuta: estático, servidor, cliente o auto |
 | **Prerender** | Pintado inicial en el servidor mientras el cliente se prepara |
 | **Circuito** | Sesión viva de un usuario en el modo servidor, con sus componentes y estado |
