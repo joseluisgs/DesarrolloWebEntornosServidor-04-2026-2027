@@ -1,12 +1,15 @@
 - [1. Arquitectura de componentes web y redirección de ejecución](#1-arquitectura-de-componentes-web-y-redirección-de-ejecución)
   - [1.1. Del documento HTML al componente](#11-del-documento-html-al-componente)
   - [1.2. Dónde corre el código: servidor, cliente e híbrido](#12-dónde-corre-el-código-servidor-cliente-e-híbrido)
+    - [Qué es el servidor](#qué-es-el-servidor)
+    - [Qué es WebAssembly](#qué-es-webassembly)
   - [1.3. Redirección de ejecución: quién pinta y quién ejecuta](#13-redirección-de-ejecución-quién-pinta-y-quién-ejecuta)
   - [1.4. El ciclo de una petición de componente](#14-el-ciclo-de-una-petición-de-componente)
   - [1.5. Criterios de elección entre arquitecturas](#15-criterios-de-elección-entre-arquitecturas)
   - [1.6. Blazor: de dónde viene y qué aporta](#16-blazor-de-dónde-viene-y-qué-aporta)
     - [Qué aporta](#qué-aporta)
   - [1.7. Blazor frente a Vue y Angular](#17-blazor-frente-a-vue-y-angular)
+    - [WebAssembly frente a los frameworks de JavaScript](#webassembly-frente-a-los-frameworks-de-javascript)
   - [1.8. Buenas prácticas](#18-buenas-prácticas)
   - [1.9. Reto: arranca el cliente de Funkos y decide dónde corre](#19-reto-arranca-el-cliente-de-funkos-y-decide-dónde-corre)
     - [1.9.1. Contexto](#191-contexto)
@@ -26,6 +29,7 @@ En este punto aprenderás a distinguir una página que solo pinta de un componen
 
 - Distinguir una página que pinta de un componente que guarda estado y reacciona
 - Explicar las tres arquitecturas y decir en cuál corre la lógica de cada una
+- Definir qué es el servidor, qué es WebAssembly y en qué se diferencia un framework de JavaScript
 - Definir la redirección de ejecución y qué devuelve el servidor en cada caso
 - Seguir las cuatro fases de una petición: recibido, renderizado, enviado y vuelta a pintar
 - Elegir arquitectura para un caso concreto y justificar la elección por escrito
@@ -119,6 +123,42 @@ El código de tu interfaz puede vivir en tres casas distintas, y la casa decide 
 ![Las cuatro arquitecturas web comparadas: tradicional, de página única, Blazor de cliente y Blazor de servidor](./images/yt-7Z96NTJKzBY-maxresdefault.jpg)
 
 > ⚠️ **Advertencia:** la diapositiva usa la nomenclatura antigua, con "Blazor de cliente" y "Blazor de servidor" como proyectos distintos. En .NET 10 los dos son modos de render de una misma aplicación; esa aclaración es justo el asunto del punto 02.
+
+Antes de repartir la lógica entre casas conviene fijar qué significa cada palabra, porque sobre ese vocabulario se apoya todo el punto.
+
+### Qué es el servidor
+
+Un servidor es una máquina encendida las 24 horas, conectada a Internet, donde viven tu programa y tus datos. Cuando escribes una dirección y pulsas Enter, tu navegador le manda una petición y el servidor le devuelve lo que pidió: un documento HTML, una imagen o un catálogo en JSON.
+
+Que "la lógica corra en el servidor" quiere decir que ahí se ejecutan tus métodos: el navegador manda el aviso de que has pulsado un botón y recibe el marcado ya calculado. El programa nunca baja a la máquina de quien te mira.
+
+Y tu propio ordenador puede ser servidor mientras dure la sesión: al escribir `dotnet run` y leer `Now listening on: http://localhost:5148`, has puesto tu programa a atender peticiones en ese puerto.
+
+📌 **Ejemplo real:** Netflix. Quién decide qué portada te enseña ahora mismo es su servidor, no tu navegador: el navegador se limita a pintar la respuesta con sus cuadros y sus letras.
+
+> 💡 **Analogía:** el servidor es el mostrador de una tienda y el navegador, la bolsa de casa. Las decisiones se toman en el mostrador; a casa solo te llevas lo comprado.
+
+### Qué es WebAssembly
+
+WebAssembly (wasm, para abreviar) es un formato de instrucciones binarias que el navegador ejecuta dentro de una máquina virtual, sin instalar nada. Se publicó en 2017, cuando los navegadores principales empezaron a soportarlo, y es norma del W3C desde 2019: nació para lo que antes resolvían los plugins, correr código compilado dentro de la página.
+
+Tres ideas para no perderse:
+
+- No es un lenguaje ni un framework de interfaz: es la plataforma donde corre ese código compilado
+- Tu C# no se traduce a JavaScript: se compila a código intermedio y el motor de .NET, compilado a WebAssembly, lo ejecuta en la página junto con tus ensamblados
+- Se ve entero con **F12**: el motor baja como `dotnet.native.wasm` y tus ensamblados como ficheros `.wasm`
+
+| Cuestión | Motor de JavaScript | Motor de WebAssembly |
+|---|---|---|
+| **Qué ejecuta** | Ficheros `.js` | Instrucciones binarias `.wasm` |
+| **Quién lo trae** | El navegador, de serie | El navegador, de serie desde 2017 |
+| **Qué lo usa** | Vue, Angular, React y tu JavaScript | Blazor en cliente, Figma, Google Earth, los juegos de Unity |
+
+> ⚠️ **Advertencia:** WebAssembly no toca el DOM, ni el disco, ni la cámara por su cuenta: para todo eso hay que pasar por JavaScript. Ese puente es el punto 11, y no es una carencia puntual, es cómo está diseñado.
+
+📌 **Ejemplo real:** Figma, el editor de diseño de tantas clases, dibuja en el navegador con un motor escrito en C++ compilado a WebAssembly. La misma idea que Blazor: un lenguaje compilado corriendo dentro de la página.
+
+> 💡 **Consejo:** con **F12** → **Network**, filtrando por `.wasm`, ves el motor y tus ensamblados. Si la aplicación está en modo servidor, no verás ninguno: esa es la diferencia entera entre las dos casas.
 
 | Casa | Dónde corre la lógica de la interfaz | Qué viaja por la red | Cuándo se paga el coste |
 |---|---|---|---|
@@ -371,6 +411,27 @@ Y en qué se diferencia de verdad:
 > ⚠️ **Advertencia:** decir "Blazor sustituye a Vue" es tan cierto como decir que un furgón sustituye a un turismo: depende de qué lleves y por dónde vayas. Las cuatro opciones construyen componentes; lo que se decide aquí es con qué tecnología y en qué casa corre.
 
 > 💡 **Consejo:** la pregunta buena no es "¿Blazor o Vue?", es "¿en qué tecnología está mi equipo y dónde tiene que correr la interfaz?". Si la respuesta es .NET, Blazor te ahorra cambiar de lenguaje, de herramientas y hasta de forma de probar.
+
+### WebAssembly frente a los frameworks de JavaScript
+
+Queda una aclaración de categoría, porque es la que más se atasca: Vue, Angular y React son frameworks de interfaz, y WebAssembly no compite con ellos, está una fila más abajo. Cada cosa ocupa una capa, y las capas se montan unas sobre otras.
+
+| Capa | Un proyecto hecho con Vue | Un cliente Blazor en el navegador |
+|---|---|---|
+| **Tu aplicación** | Componentes `.vue` | Componentes `.razor` |
+| **Framework de interfaz** | Vue | Blazor |
+| **Lenguaje** | JavaScript y TypeScript | C# |
+| **Motor que lo ejecuta** | El de JavaScript, de siempre en el navegador | El de .NET, escrito en WebAssembly |
+| **Qué baja a la primera** | Tu paquete de JavaScript, con Vue incluido | El motor de .NET y tus ensamblados |
+| **Lo que se ve con F12** | Ficheros `.js` | `dotnet.native.wasm` y tus `.wasm` |
+
+Vue y Angular construyen lo que se llama aplicación de página única (SPA): un documento que se queda en la pestaña y va cambiando de vista sin recargar. Un cliente Blazor es también una aplicación de página única; la diferencia está en la capa de abajo, el motor que ejecuta su lógica y lo que hay que bajar para ponerla a funcionar.
+
+Los dos recorridos acaban en el mismo sitio: la lógica de la interfaz corriendo en el navegador del usuario. Cambia el lenguaje, cambia el motor y cambia lo que baja; el oficio de componer pantallas con piezas es el mismo.
+
+📌 **Ejemplo real:** Instagram y Figma conviven en la misma pestaña: Instagram corre con React en el motor de JavaScript, Figma mete su motor propio compilado a WebAssembly. Ni el uno se hizo con Vue ni el otro deja de necesitar JavaScript para hablar con la página.
+
+> ⚠️ **Advertencia:** decir "Blazor usa WebAssembly" solo es cierto en modo cliente. La misma aplicación puede quedarse en el servidor y no bajar ni una línea de programa: WebAssembly es la casa del cliente, no la de Blazor.
 
 ## 1.8. Buenas prácticas
 
