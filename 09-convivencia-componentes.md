@@ -95,10 +95,15 @@ app.MapBlazorHub();
 
 | Preparación | Dónde va | Para qué |
 |---|---|---|
-| `_Imports.razor` | Raíz del proyecto | Los `@using` de los componentes |
+| `_Imports.razor` | Raíz del proyecto | Los `@using` de los ficheros `.razor` que tenga el proyecto |
+| `_ViewImports.cshtml` | `Pages/` y `Views/` | Los `@using` de los componentes y la etiqueta `component` en páginas y vistas |
 | Etiqueta `<component>` + `HeadOutlet` | Maqueta (`_Layout.cshtml`) | Que el `<head>` de las páginas acepte títulos de componentes |
 | Script `blazor.server.js` | Maqueta, antes de la sección de scripts | Que el navegador encienda la interactividad |
 | `AddServerSideBlazor` + `MapBlazorHub` | `Program.cs` | Los servicios y la conexión del circuito |
+
+El `_Imports.razor` de la raíz es el primer paso de la guía, pero ojo con lo que alcanza: el compilador se lo pasa a los `.razor` del proyecto, nunca a los `.cshtml`. Por eso los `@using` de los componentes que necesita una página o una vista van en su `_ViewImports.cshtml`, junto con el `@addTagHelper` que hace falta para que la etiqueta `component` exista.
+
+> ⚠️ **Advertencia:** si al compilar aparece un `CS0246` nombrando un componente dentro de una vista, no es que falte la biblioteca: es que sus `@using` están en el fichero equivocado. Míralo en `Pages/_ViewImports.cshtml` y en `Views/_ViewImports.cshtml`, que son los que el compilador aplica a esas dos casas.
 
 La maqueta es donde se ven las dos piezas que no son código C#: el `HeadOutlet` dentro de `<head>` y el script, colocado justo antes de la sección de scripts.
 
@@ -119,7 +124,7 @@ La maqueta es donde se ven las dos piezas que no son código C#: el `HeadOutlet`
 
 ```mermaid
 graph TD
-    A["Tu proyecto Razor Pages o MVC<br/>ya funcionando"] --> B["_Imports.razor<br/>los @using de los componentes"]
+    A["Tu proyecto Razor Pages o MVC<br/>ya funcionando"] --> B["_Imports.razor y _ViewImports.cshtml<br/>los @using de los componentes"]
     A --> C["La maqueta<br/>HeadOutlet y el script"]
     A --> D["Program.cs<br/>servicios y hub"]
     B --> E["La página puede usar<br/>la etiqueta component"]
@@ -261,7 +266,7 @@ flowchart TD
 - **Embeber no es migrar**: la página conserva su modelo y sus handlers; el componente, su estado
 - **`ServerPrerendered` de serie**: en lo embebido, primera pintada y vida interactiva con el mismo modo
 - **El estado del prerender no cuenta**: lo importante se vuelve a pedir cuando el componente está vivo
-- **Prepara el proyecto entero una vez**: servicios, hub, script y `_Imports`, y luego solo añades etiquetas
+- **Prepara el proyecto entero una vez**: servicios, hub, script, imports de la raíz y `_ViewImports`, y luego solo añades etiquetas
 - **Migra al tocar**: la próxima modificación de una pantalla vieja es su turno
 
 ## 9.6. Reto: embebe componentes de Funkos en tu tienda de siempre
@@ -283,7 +288,7 @@ flowchart TD
 ### 9.6.3. Retos
 
 1. **En papel primero:** termina el mapa de embebedores y pégalo en el README
-2. Prepara el proyecto una sola vez: `_Imports.razor` en la raíz, `HeadOutlet` y el script en la maqueta, `AddServerSideBlazor()` en los servicios y `MapBlazorHub()` después de los rutas; comprueba que compila
+2. Prepara el proyecto una sola vez: `_Imports.razor` en la raíz, `@using` de los componentes y `@addTagHelper` en `Pages/_ViewImports.cshtml` y en `Views/_ViewImports.cshtml`, `HeadOutlet` y el script en la maqueta, `AddServerSideBlazor()` en los servicios y `MapBlazorHub()` después de los rutas; comprueba que compila
 3. Crea `ContadorNovedades.razor` con su estado y su botón; comprueba con **F12** que su marcado llega **ya pintado** en la respuesta HTML de la portada
 4. Comprueba que el botón del contador cambia el número **sin que se pida la página otra vez**; si no responde, revisa el orden de `MapBlazorHub` y la presencia del script en la maqueta
 
@@ -311,7 +316,7 @@ flowchart TD
 | **Convivencia** | La página sigue siendo página y dentro cuelga un componente con su estado y sus eventos |
 | **Tag Helper de componentes** | `<component type render-mode param-...>`: la etiqueta que monta piezas en páginas y vistas |
 | **Cinco modos** | `Static`, `Server`, `ServerPrerendered`, `WebAssembly` y `WebAssemblyPrerendered` |
-| **Preparación** | `_Imports.razor`, maqueta con `HeadOutlet` y script, `AddServerSideBlazor` y `MapBlazorHub` |
+| **Preparación** | `_Imports.razor` en la raíz, `_ViewImports.cshtml` en páginas y vistas, maqueta con `HeadOutlet` y script, `AddServerSideBlazor` y `MapBlazorHub` |
 | **Dirección única** | La página puede usar componentes; el componente no puede usar comodidades de la vista |
 | **Migración por partes** | Lo nuevo como componente, lo interactivo primero, lo de lectura quieto y lo viejo al tocarse |
 | **Comprobado** | Componente pintado en el HTML de la respuesta (**F12**), botón vivo sin recarga, `Static` sin vida, `param-` recibido en las dos visiones, **200** y consola limpia |
