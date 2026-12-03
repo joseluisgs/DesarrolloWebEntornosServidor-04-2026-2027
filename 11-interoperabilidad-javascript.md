@@ -131,7 +131,10 @@ La vuelta necesita dos piezas: un método de tu componente marcado con `[JSInvok
 @code {
     private DotNetObjectReference<ContadorAviso>? referencia;
 
-    protected override async Task OnAfterRender(bool primerPintado)
+    // OnAfterRenderAsync, no OnAfterRender: el que puede esperar es Async,
+    // y aquí hay que esperar a que el navegador ejecute la preparación
+    // (OnAfterRender existe, pero es el que no devuelve Task)
+    protected override async Task OnAfterRenderAsync(bool primerPintado)
     {
         if (primerPintado)
         {
@@ -148,13 +151,14 @@ La vuelta necesita dos piezas: un método de tu componente marcado con `[JSInvok
         visto = true;
     }
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
-        if (referencia is not null)
-        {
-            await JS.DisposeAsync(referencia);
-            referencia.Dispose();
-        }
+        // La referencia se libera con su Dispose: invalida el puente para que
+        // JavaScript ya no encuentre esta pieza. Si además el navegador puso
+        // listeners sobre el DOM, hay que quitarlos con una función de
+        // JavaScript propia, porque este Dispose no llega hasta ahí
+        referencia?.Dispose();
+        return ValueTask.CompletedTask;
     }
 }
 ```
@@ -184,7 +188,7 @@ graph LR
 
 📌 **Ejemplo real:** Un editor de texto embebido (el del artículo del punto de partida): cuando el usuario pulsa "negrita", el editor avisa a tu componente con `[JSInvokable]` y tu componente actualiza su estado y su vista. El editor manda el gesto; tú, el significado.
 
-> ⚠️ **Advertencia:** la referencia se crea una vez y se libera al desmontar. Olvidar el `DisposeAsync` del `DotNetObjectReference` es la fuga clásica de esta frontera: JavaScript se queda apuntando a una pieza que ya no existe.
+> ⚠️ **Advertencia:** la referencia se crea una vez y se libera al desmontar. Olvidar liberar la referencia en el `DisposeAsync` de la pieza es la fuga clásica de esta frontera: JavaScript se queda apuntando a una pieza que ya no existe.
 
 > 💡 **Consejo:** nombra los métodos `[JSInvokable]` como acciones (`MarcarVisto`, `ActualizarPosicion`), no como consultas: si JavaScript necesita leer datos, devuélvelos con `InvokeAsync<T>` desde C#, no expongas propiedades sueltas.
 
@@ -212,7 +216,7 @@ export function parpadear(elemento) {
 @code {
     private IJSObjectReference? modulo;
 
-    protected override async Task OnAfterRender(bool primerPintado)
+    protected override async Task OnAfterRenderAsync(bool primerPintado)
     {
         if (primerPintado)
         {
@@ -242,7 +246,7 @@ Para las librerías de terceros (el mapa, el editor, el gráfico), el recorrido 
 
 ```mermaid
 graph TD
-    A["El componente arranca"] --> B["OnAfterRender con primerPintado"]
+    A["El componente arranca"] --> B["OnAfterRenderAsync con primerPintado"]
     B --> C["Importa el módulo ES<br/>./js/mensajes.js"]
     C --> D["Las funciones se exponen con export"]
     D --> E["C# les llama por su nombre"]
@@ -258,19 +262,19 @@ graph TD
 
 📌 **Ejemplo real:** El mapa de cualquier web de inmobiliarias: la librería se descarga con LibMan, se monta un `<div>` y desde C# le pides que centre la vista cuando cambia el filtro. La librería no entiende de tu dominio; tú no reescribes mapas.
 
-> 💡 **Consejo:** importa el módulo en `OnAfterRender` con `primerPintado` y guárdalo en un campo: pedirlo en cada pintada es como bajar la librería cada vez que refrescas.
+> 💡 **Consejo:** importa el módulo en `OnAfterRenderAsync` con `primerPintado` y guárdalo en un campo: pedirlo en cada pintada es como bajar la librería cada vez que refrescas.
 
 ## 11.5. Precauciones: prerender, rendimiento y errores
 
 La frontera tiene tres trampas conocidas, y todas se ven venir.
 
-**Prerender.** Durante el primer pintado en el servidor no hay navegador, así que no hay JavaScript que llamar. Toda la interop con el DOM va después, en `OnAfterRender` y comprobando `primerPintado`, como en los ejemplos anteriores.
+**Prerender.** Durante el primer pintado en el servidor no hay navegador, así que no hay JavaScript que llamar. Toda la interop con el DOM va después, en `OnAfterRenderAsync` y comprobando `primerPintado`, como en los ejemplos anteriores.
 
 ```mermaid
 graph TD
     A["Primer pintado<br/>en el servidor"] --> B{"¿Hay navegador ya?"}
     B -->|"No: es el prerender"| C["No hay navegador<br/>NI JAVASCRIPT QUE LLAMAR"]
-    B -->|"Sí: ya está el navegador"| D["OnAfterRender(true)<br/>AQUÍ SÍ"]
+    B -->|"Sí: ya está el navegador"| D["OnAfterRenderAsync(true)<br/>AQUÍ SÍ"]
     C --> D
     D --> E["Referencias y módulos<br/>se crean aquí"]
 
@@ -299,7 +303,7 @@ catch (JSException)
 
 | Trampa | Cómo se ve | Arreglo |
 |---|---|---|
-| Interop en prerender | `JSException` en el primer pintado | `OnAfterRender` con `primerPintado` |
+| Interop en prerender | `JSException` en el primer pintado | `OnAfterRenderAsync` con `primerPintado` |
 | Llamada a función inexistente | `JSException` al ejecutar | Nombre revisado y carga del fichero en el HTML |
 | Referencia sin liberar | Fuga de memoria al cambiar de pantalla | `DisposeAsync` con su `Dispose` |
 | Llamadas por tecla | El navegador se ahoga en llamadas | Avisa al final de la gesta, no por paso |
@@ -312,8 +316,8 @@ catch (JSException)
 
 - **La frontera, en los bordes**: interop para lo del navegador; reglas de negocio y estado, en C#
 - **Un nombre claro por llamada**: función global o módulo con intención, no `foo()`
-- **`OnAfterRender` con `primerPintado`**: para todo lo que toque el DOM
-- **Referencias que se liberan**: `DotNetObjectReference` e `IJSObjectReference` con su `DisposeAsync`
+- **`OnAfterRenderAsync` con `primerPintado`**: para todo lo que toque el DOM
+- **Referencias que se liberan**: el `DotNetObjectReference` con su `Dispose` y el `IJSObjectReference` con su `DisposeAsync`
 - **Error de JS, aviso de interfaz**: `JSException` cogida y traducida, nunca silenciada
 - **Llamadas por gesto, no por tecla**: JavaScript resuelve al detalle y te avisa al final
 
@@ -339,7 +343,7 @@ catch (JSException)
 2. Escribe en `wwwroot` un fichero con `copiarAlPortapapeles(texto)` usando `navigator.clipboard`; cárgalo en el HTML y llámalo con `IJSRuntime` desde la ficha de una figura
 3. Comprueba con **F12** que al pulsar el botón aparece el aviso de tu componente y que el enlace está en el portapapeles; y que con la consola abierta no hay errores de JavaScript
 4. Monta el puente inverso: un botón del DOM con `addEventListener` que llame con `invokeMethodAsync` a tu método `[JSInvokable]`; comprueba que al pulsarlo la pieza se repinta sin recargar
-5. Crea tu referencia `DotNetObjectReference` en `OnAfterRender(primerPintado)` y libérala en `DisposeAsync`; comprueba con un punto de parada que el método se desmonta al salir de la pantalla
+5. Crea tu referencia `DotNetObjectReference` en `OnAfterRenderAsync(primerPintado)` y libérala en `DisposeAsync`; comprueba con un punto de parada que el método se desmonta al salir de la pantalla
 6. Convierte el fichero global en módulo ES (`export` + `import`) y comprueba que las llamadas siguen funcionando desde el módulo importado
 7. Escribe una llamada a una función que no existe y comprueba que tu `JSException` se traduce en el aviso de interfaz y no en una pantalla muda
 
@@ -357,7 +361,7 @@ catch (JSException)
 | **Frontera** | JavaScript para lo del navegador; C# para lo tuyo; la interop, en los bordes |
 | **`IJSRuntime`** | `InvokeAsync<T>` e `InvokeVoidAsync` de C# a JavaScript |
 | **Vuelta** | `[JSInvokable]` + `DotNetObjectReference`, liberado en el desmontaje |
-| **Módulos ES** | `import` desde `OnAfterRender`, sin ensuciar el espacio global |
+| **Módulos ES** | `import` desde `OnAfterRenderAsync`, sin ensuciar el espacio global |
 | **Precauciones** | Sin interop en prerender; llamadas por gesto; `JSException` traducida a aviso |
 | **Comprobado** | Enlace copiado al portapapeles; `[JSInvokable]` repintando sin recarga; referencia liberada en `DisposeAsync`; módulo importado; error de JS visible como aviso; consola limpia |
 
