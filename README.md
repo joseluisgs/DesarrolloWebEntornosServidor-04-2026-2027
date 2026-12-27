@@ -36,7 +36,13 @@ Los proyectos realizados en clase:
 - [AulaChat](https://github.com/joseluisgs/AulaChatNet)
 
 ## Contenido en YouTube
-- [Resumen]()
+- [Resumen](https://youtu.be/RJ9YldIDlCs)
+- [Arquitectura de componentes web](https://youtu.be/s689hP19yVM)
+- [Componentes y enlazado de datos](https://youtu.be/jENQxbkzWho)
+- [Enrutamiento, formularios y estado](https://youtu.be/akhRC2stDS0)
+- [JSInterop, librerías de terceros y app híbridas](https://youtu.be/VCQify946rQ)
+- [Seguridad y pruebas de componentes](https://youtu.be/t5C1EoUML9w)
+- [Rendimiento, documentación y despliegue](https://youtu.be/QIG0Jukl1eo)
 - [Lista de reproducción](https://www.youtube.com/playlist?list=PLLiuVpAc3Gv4)
 
 ## Presentaciones
