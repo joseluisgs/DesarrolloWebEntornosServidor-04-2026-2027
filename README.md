@@ -62,7 +62,7 @@ Los proyectos realizados en clase:
         - f) Se han utilizado estas tecnologías y frameworks para generar páginas web que incluyan modificación dinámica de su contenido y su estructura.
         - g) Se han aplicado estas tecnologías y frameworks en la programación de aplicaciones web.
 
-- RA9: Desarrolla aplicaciones web híbridas analizando y reutilizando código y servicios de terceros.
+- RA9: Desarrolla aplicaciones web híbridas seleccionando y utilizando tecnologías, frameworks servidor y repositorios heterogéneos de información.
 
     - CCEE:
         - c) Se ha diseñado y programado una aplicación híbrida que recupere y procese información de repositorios existentes.
