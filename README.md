@@ -51,7 +51,7 @@ Los proyectos realizados en clase:
 
 ## Resultados de Aprendizaje y Criterios de Evaluación
 
-- RA6: Genera páginas web dinámicas analizando y utilizando tecnologías y frameworks del servidor web que añadan código al lenguaje de marcas.
+- RA8: Genera páginas web dinámicas analizando y utilizando tecnologías y frameworks del servidor web que añadan código al lenguaje de marcas.
 
     - CCEE:
         - a) Se han identificado las diferencias entre la ejecución de código en el servidor y en el cliente web.
