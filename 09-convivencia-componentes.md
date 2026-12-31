@@ -81,7 +81,7 @@ graph TD
 
 ## 9.2. Inyección con los Tag Helpers de componentes
 
-La etiqueta `<component>` es un Tag Helper, y para que funcione en un proyecto existente hace falta preparar cuatro cosas. Esta es la lista completa, tal y como la recoge la guía de integración de .NET 10:
+La etiqueta `<component>` es un Tag Helper, y para que funcione en un proyecto existente hace falta preparar cuatro cosas. Esta es la lista completa, tal y como la recoge la guía de integración de .NET 11:
 
 ```csharp
 // Program.cs: los servicios del modo servidor, junto a los tuyos
@@ -160,7 +160,7 @@ Para pasarle datos, la página habla con el componente con el prefijo `param-` y
 
 📌 **Ejemplo real:** La consola de administración de una tienda. Sus pantallas llevan años pintándose en el servidor y, dentro, los medidores y los gráficos se montan con la etiqueta `component`: la preparación (imports, maqueta, servicios y hub) se hizo una vez, y desde entonces solo se añaden etiquetas.
 
-> 📝 **Nota:** si el proyecto ya tiene al menos un fichero `.razor`, .NET 10 incluye el script de Blazor solo; solo hace falta forzarlo (`<RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>`) en proyectos sin ni un componente. Y en .NET 10 el script se referencia con su huella, igual que viste en el punto 8.
+> 📝 **Nota:** si el proyecto ya tiene al menos un fichero `.razor`, .NET 11 incluye el script de Blazor solo; solo hace falta forzarlo (`<RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>`) en proyectos sin ni un componente. Y en .NET 11 el script se referencia con su huella, igual que viste en el punto 8.
 
 > ⚠️ **Advertencia:** el orden importa: `MapBlazorHub` después de los rutas de las páginas, y el script en la maqueta, antes de la sección de scripts. Si el componente se pinta pero no obedece al ratón, casi siempre falta una de las dos.
 

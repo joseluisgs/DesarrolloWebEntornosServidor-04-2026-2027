@@ -99,7 +99,7 @@ Si el nombre WebAssembly aún te suena raro, su definición está en el apartado
 | `index.html` | La carcasa: el hueco de la interfaz, el aviso de error y el script de arranque | Siempre, en cada petición |
 | `blazor.webassembly.[huella].js` | El arrancador: pide el motor y tus ensamblados y enciende .NET | La primera visita |
 | `dotnet.native.[huella].wasm` | El motor de .NET, ya compilado a WebAssembly | La primera visita; después, la caché |
-| `TuProyecto.[huella].wasm` | Tus ensamblados: en .NET 10 bajan con extensión `.wasm`, no `.dll` | La primera visita; después, la caché |
+| `TuProyecto.[huella].wasm` | Tus ensamblados: desde .NET 10 bajan con extensión `.wasm`, no `.dll` | La primera visita; después, la caché |
 
 📌 **Ejemplo real:** Google Maps. La primera visita cuesta un rato de carga; después, mover el mapa y cambiar de vista responde local, sin esperas. El mismo contrato tiene este modo: se paga al principio y se cobra después.
 
@@ -186,7 +186,7 @@ Lo que enseña este ejemplo es la regla de oro de toda pantalla que habla con la
 
 ## 8.4. Tamaño de la descarga, caché y actualización
 
-La factura de este modo se paga en megas: el marco de .NET y tus librerías bajan en la primera visita. Después manda la caché, y aquí es donde entra la estrategia de versiones de .NET 10.
+La factura de este modo se paga en megas: el marco de .NET y tus librerías bajan en la primera visita. Después manda la caché, y aquí es donde entra la estrategia de versiones de .NET 11.
 
 ```mermaid
 graph LR
@@ -200,12 +200,13 @@ graph LR
     style D fill:#4CAF50,color:#fff
 ```
 
-Lo que hace .NET 10 para que esto funcione bien:
+Lo que hace .NET 11 para que esto funcione bien:
 
 - **Direcciones con huella**: los ficheros del marco se publican con un código en la dirección (lo has visto en el `index.html`: `blazor.webassembly#[.{fingerprint}].js`); si la versión cambia, cambia la dirección y el navegador baja lo nuevo; si no cambia, se queda con la caché
 - **Un pedido menos**: la información de arranque (`blazor.boot.json`) va dentro del propio `dotnet.js`, así que no hace falta una petición aparte
 - **Compresión en el servidor**: los ficheros se publican ya comprimidos
 - **Menos peso**: poda de código y, si lo pides, compilación AOT para que baje binario nativo en lugar de código intermedio
+- **Variables de entorno por la vía normal**: desde .NET 11 el `WebAssemblyHostBuilder` carga las variables de entorno en `IConfiguration`, así que se leen con la configuración de siempre en vez de montar un puente propio
 
 | Quiero... | Palanca |
 |---|---|

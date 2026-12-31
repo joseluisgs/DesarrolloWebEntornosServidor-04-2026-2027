@@ -1,4 +1,4 @@
-- [2. Del Razor al componente: el modelo unificado de Blazor en .NET 10](#2-del-razor-al-componente-el-modelo-unificado-de-blazor-en-net-10)
+- [2. Del Razor al componente: el modelo unificado de Blazor en .NET 11](#2-del-razor-al-componente-el-modelo-unificado-de-blazor-en-net-11)
   - [2.1. Razor en páginas y controladores frente a Razor en componentes](#21-razor-en-páginas-y-controladores-frente-a-razor-en-componentes)
   - [2.2. El modelo unificado: un solo proyecto, varios modos](#22-el-modelo-unificado-un-solo-proyecto-varios-modos)
   - [2.3. Modalidades de interactividad por página y por componente](#23-modalidades-de-interactividad-por-página-y-por-componente)
@@ -12,11 +12,11 @@
 
 
 
-# 2. Del Razor al componente: el modelo unificado de Blazor en .NET 10
+# 2. Del Razor al componente: el modelo unificado de Blazor en .NET 11
 
-> 💡 **Punto de partida:** Cuando reservas un vuelo en Ryanair, la página de búsqueda se pinta y no se mueve más; el asistente de pago, en cambio, reacciona a cada paso sin despegar el cursor de la pantalla. Son dos pantallas de la misma web con dos niveles de vida distintos. En .NET 10 eso no se resuelve con dos proyectos, sino con una sola aplicación que decide página a página. En este punto ves cómo el Razor que ya conoces acaba en componentes y cómo el modelo unificado reparte los modos.
+> 💡 **Punto de partida:** Cuando reservas un vuelo en Ryanair, la página de búsqueda se pinta y no se mueve más; el asistente de pago, en cambio, reacciona a cada paso sin despegar el cursor de la pantalla. Son dos pantallas de la misma web con dos niveles de vida distintos. En .NET 11 eso no se resuelve con dos proyectos, sino con una sola aplicación que decide página a página. En este punto ves cómo el Razor que ya conoces acaba en componentes y cómo el modelo unificado reparte los modos.
 
-En este punto aprenderás a distinguir el Razor de páginas y controladores del Razor de componentes, a reconocer los cuatro modos de render del modelo unificado de .NET 10, a poner la etiqueta que enciende la interactividad página a página, y a leer el arranque, el prerender y el script que recibe el navegador.
+En este punto aprenderás a distinguir el Razor de páginas y controladores del Razor de componentes, a reconocer los cuatro modos de render del modelo unificado de .NET 11, a poner la etiqueta que enciende la interactividad página a página, y a leer el arranque, el prerender y el script que recibe el navegador.
 
 **Objetivos de aprendizaje:**
 
@@ -98,7 +98,7 @@ graph LR
 
 ## 2.2. El modelo unificado: un solo proyecto, varios modos
 
-Antes de .NET 8 hacían falta proyectos distintos según dónde corriera la lógica: uno de Blazor Server, otro de Blazor WebAssembly. Desde .NET 8 hay un solo tipo de proyecto, la Blazor Web App, y en .NET 10 sigue siendo el único: dentro decides, pantalla a pantalla, dónde se ejecuta cada cosa.
+Antes de .NET 8 hacían falta proyectos distintos según dónde corriera la lógica: uno de Blazor Server, otro de Blazor WebAssembly. Desde .NET 8 hay un solo tipo de proyecto, la Blazor Web App, y en .NET 11 sigue siendo el único: dentro decides, pantalla a pantalla, dónde se ejecuta cada cosa.
 
 | Modo | Dónde se ejecuta la interactividad | Cómo se paga | Nivel de esfuerzo |
 |---|---|---|---|
@@ -128,7 +128,7 @@ graph TD
 
 📌 **Ejemplo real:** Spotify. Su aplicación web mezcla pantallas que bastan con leer (la de inicio se pinta y no cambia) y pantallas donde el navegador trabaja solo (el reproductor, que reacciona sin esperar): cada pantalla pide el nivel de interactividad que necesita, no la aplicación entera.
 
-> ⚠️ **Advertencia:** el modelo anterior sigue ahí, compilando. El código con `AddServerSideBlazor`, `MapBlazorHub` o `blazor.server.js` no está retirado en .NET 10, pero tampoco es la plantilla ni la vía recomendada: si ejecutas `dotnet new list blazor` solo salen dos plantillas, `blazor` y `blazorwasm`: la de Blazor Server y la de WebAssembly alojada ya no se crean. Un proyecto nuevo empieza por `dotnet new blazor`.
+> ⚠️ **Advertencia:** el modelo anterior sigue ahí, compilando. El código con `AddServerSideBlazor`, `MapBlazorHub` o `blazor.server.js` no está retirado en .NET 11, pero tampoco es la plantilla ni la vía recomendada: si ejecutas `dotnet new list blazor` solo salen dos plantillas, `blazor` y `blazorwasm`: la de Blazor Server y la de WebAssembly alojada ya no se crean. Un proyecto nuevo empieza por `dotnet new blazor`.
 
 > 💡 **Consejo:** la plantilla arranca en modo servidor (`-int Server` es el valor por defecto) porque es el que menos pesa al cargar; cambiar de opinión después es cuestión de mover etiquetas, no de rehacer el proyecto.
 
@@ -176,10 +176,10 @@ Y cuando el modo afecta solo a una pieza, la etiqueta va en el uso del component
 
 Frente a un proyecto Razor Pages de la unidad anterior, la Blazor Web App cambia en tres sitios: el arranque de servicios, el HTML que recibe el navegador y lo que ocurre entre los dos.
 
-El arranque registra los componentes y sus modos. Este es el `Program.cs` que crea la plantilla en .NET 10:
+El arranque registra los componentes y sus modos. Este es el `Program.cs` que crea la plantilla en .NET 11:
 
 ```csharp
-// Program.cs, tal y como lo crea la plantilla de .NET 10
+// Program.cs, tal y como lo crea la plantilla de .NET 11
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
@@ -196,6 +196,8 @@ app.Run();
 ```
 
 El HTML sale del componente `App.razor`, que es la carcasa de la aplicación: dentro van la maqueta, las páginas y el script que arranca Blazor.
+
+> ⚠️ **Advertencia (.NET 11):** no quites `app.UseAntiforgery()`. Desde .NET 11 el endpoint de componentes ya no valida ni genera tokens por sí solo: confía en el veredicto que registra el middleware. Sin esa línea, los formularios SSR no emiten tokens y sus POST no se validan contra ellos; el middleware automático de CSRF que la aplicación trae por defecto es una protección distinta, no un sustituto de los tokens.
 
 ```razor
 @* Components/App.razor, extracto de la carcasa *@
@@ -232,7 +234,7 @@ sequenceDiagram
     S-->>N: Solo lo que ha cambiado
 ```
 
-En .NET 10 hay dos novedades que conviene conocer desde ya. La primera: el script del marco ya no es un fichero incrustado, es un recurso estático con su huella en la dirección, por eso la plantilla lo referencia con `@Assets[...]` y a veces la URL sale con un código pegado. La segunda: si necesitas que el estado sobreviva al prerender sin repetirse, existe el atributo `[PersistentState]` para declararlo.
+En .NET 10 llegaron dos novedades que conviene conocer desde ya. La primera: el script del marco ya no es un fichero incrustado, es un recurso estático con su huella en la dirección, por eso la plantilla lo referencia con `@Assets[...]` y a veces la URL sale con un código pegado. La segunda: si necesitas que el estado sobreviva al prerender sin repetirse, existe el atributo `[PersistentState]` para declararlo.
 
 > 💡 **Analogía:** entrar en una tienda: primero ves el escaparate ya montado (prerender), con las farolas y los precios puestos; después el dependiente se pone a atender (interactividad). Tú no esperas de pie en la acera a que abran.
 
@@ -240,7 +242,9 @@ En .NET 10 hay dos novedades que conviene conocer desde ya. La primera: el scrip
 
 > 🔧 **Truco:** si una pantalla llega sin que nada responda, abre **F12** y comprueba que el HTML trae el script de Blazor al final del `<body>`; si no está, el componente nunca se levantó.
 
-> 📝 **Nota:** la plantilla ya sale en C# 14 y `net10.0`, con su página `NotFound.razor`, su `ReconnectModal` de reconexión y su `<ResourcePreloader />` de fábrica. Nada de eso hay que montarlo a mano.
+> 📝 **Nota:** la plantilla ya sale en C# 15 y `net11.0`, con su página `NotFound.razor`, su `ReconnectModal` de reconexión y su `<ResourcePreloader />` de fábrica. Nada de eso hay que montarlo a mano.
+
+> ⚠️ **Advertencia (.NET 11):** el `ResourcePreloader` ya no precarga en navegación mejorada. Desde .NET 11 solo emite los elementos de precarga cuando la respuesta no es una navegación mejorada, así que las páginas alcanzadas por enhanced navigation no reciben esa precarga implícita. Si contabas con ella para bajar el CSS de la siguiente pantalla, comprueba en **F12** → **Network** qué se baja de verdad.
 
 📌 **Ejemplo real:** Pinterest. La rejilla de imágenes se ve enseguida porque el servidor la pinta al primer envío, y a los pocos segundos ya reacciona a tus clics: los dos tiempos del prerender conviviendo en la misma pantalla.
 
@@ -287,11 +291,11 @@ flowchart TD
 
 ## 2.7. Reto: monta tu cliente de Funkos en el modelo unificado
 
-> Reparte los modos de tu cliente pantalla a pantalla, arráncalo con la plantilla de .NET 10 y comprueba en el navegador qué llega antes y qué se enciende después.
+> Reparte los modos de tu cliente pantalla a pantalla, arráncalo con la plantilla de .NET 11 y comprueba en el navegador qué llega antes y qué se enciende después.
 
 ### 2.7.1. Contexto
 
-**Paso 0:** en papel, lista las pantallas de tu cliente (portada, listado, ficha, alta y búsqueda) y marca con la tabla del apartado 2.5 cuál necesita responder al usuario y cuál basta con pintar. Después necesitas el SDK de .NET 10 y la guía del punto 00.
+**Paso 0:** en papel, lista las pantallas de tu cliente (portada, listado, ficha, alta y búsqueda) y marca con la tabla del apartado 2.5 cuál necesita responder al usuario y cuál basta con pintar. Después necesitas el SDK de .NET 11 y la guía del punto 00.
 
 ### 2.7.2. Decisiones de modo
 
@@ -308,7 +312,7 @@ Rellena la tabla antes de tocar el teclado: el motivo de la última columna es l
 ### 2.7.3. Retos
 
 1. **En papel primero:** termina la tabla de decisiones y comprueba que cada modo está justificado con una frase, no con un "porque sí"
-2. Crea la solución y el proyecto con `dotnet new blazor`, poniendo en `-int` el modo que más pantallas hayas marcado; comprueba en el `.csproj` que el proyecto sale en `net10.0`
+2. Crea la solución y el proyecto con `dotnet new blazor`, poniendo en `-int` el modo que más pantallas hayas marcado; comprueba en el `.csproj` que el proyecto sale en `net11.0`
 3. Deja la portada sin `@rendermode` y comprueba con **F12** que su HTML llega ya pintado y trae el script de Blazor al final del `<body>`
 4. Crea la página `/funkos` con `@page "/funkos"` y la etiqueta `@rendermode` de tu decisión, con un botón que cambie un dato de la vista; comprueba con **F12** que al pulsarlo no se recarga el documento
 5. Monta dentro de esa página un componente de listado y ponle en su uso un `@rendermode` distinto al de la página; comprueba que las dos pantallas conviven en la misma dirección
@@ -326,7 +330,7 @@ Rellena la tabla antes de tocar el teclado: el motivo de la última columna es l
 | Concepto | Descripción |
 |----------|-------------|
 | **Razor de componentes** | El mismo lenguaje de plantillas, pero la pieza es la clase y vive más allá de una petición |
-| **Modelo unificado** | Un solo tipo de proyecto en .NET 10, con cuatro modos de render |
+| **Modelo unificado** | Un solo tipo de proyecto en .NET 11, con cuatro modos de render |
 | **`@rendermode`** | La etiqueta que decide el modo, en la página entera o en el uso de una pieza |
 | **Prerender** | El servidor pinta antes de que el cliente se levante; después llega el script y la página se enciende |
 | **Elección** | Pantalla estática si no reacciona; si reacciona, el modo lo decide quién aguanta la carga |

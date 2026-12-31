@@ -324,6 +324,8 @@ public async Task<SesionGuardada?> CargarAsync()
 
 > ⚠️ **Advertencia:** nada sensible en el `localStorage`: lo puede leer cualquier script de la página. El token de una sesión es materia del punto 16; aquí solo guardamos preferencias y recordatorios.
 
+> 📝 **Nota (.NET 11):** si el estado vive en el servidor, el marco lo trae al componente por ti en static SSR: `[SupplyParameterFromSession]` lee valores de la sesión HTTP (cookies) como parámetro de componente, y `[SupplyParameterFromTempData]` los de datos temporales (mensajes flash, POST-Redirect-GET). La sesión no se borra al leerla; los temporales son de una sola vez.
+
 ## 12.7. Servicio inyectado, estado en cascada o store
 
 Tres caminos, tres oficios. La tabla es la decisión entera del punto, y conviene tenerla en la cabeza antes de escribir la primera línea.

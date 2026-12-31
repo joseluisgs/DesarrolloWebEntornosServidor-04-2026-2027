@@ -19,7 +19,7 @@ En este punto aprenderás a crear proyectos y bibliotecas de componentes por con
 
 **Objetivos de aprendizaje:**
 
-- Crear proyectos, bibliotecas de componentes y soluciones con la CLI de .NET 10
+- Crear proyectos, bibliotecas de componentes y soluciones con la CLI de .NET 11
 - Gestionar paquetes NuGet y herramientas globales, incluida LibMan
 - Compilar, ejecutar, observar en vivo y publicar con los comandos esenciales
 - Ejecutar tests y formatear el código desde la terminal
@@ -29,7 +29,7 @@ En este punto aprenderás a crear proyectos y bibliotecas de componentes por con
 
 ## 1. Crear proyectos y soluciones
 
-Las plantillas de .NET 10 crean los proyectos de la unidad de un golpe. Empieza siempre por mirar qué hay instalado.
+Las plantillas de .NET 11 crean los proyectos de la unidad de un golpe. Empieza siempre por mirar qué hay instalado.
 
 ### Plantillas disponibles
 
@@ -48,8 +48,8 @@ dotnet new list nunit
 ### Crear proyecto
 
 ```bash
-# Aplicación web Blazor (el modelo unificado de .NET 10)
-dotnet new blazor -n TiendaClient -f net10.0
+# Aplicación web Blazor (el modelo unificado de .NET 11)
+dotnet new blazor -n TiendaClient -f net11.0
 
 # El modo de interactividad que usa la plantilla por defecto
 dotnet new blazor -n TiendaClient -int Server       # se ejecuta en el servidor
@@ -82,12 +82,12 @@ dotnet new classlib -n TiendaClient.Shared
 dotnet new nunit -n TiendaClient.Test
 ```
 
-> 📝 **Nota:** En .NET 10 ya no existe plantilla de Blazor Server ni de Blazor WebAssembly alojado: la plantilla `blazor` es la única vía recomendada y el modo se elige con `-int`.
+> 📝 **Nota:** Desde .NET 10 ya no existe plantilla de Blazor Server ni de Blazor WebAssembly alojado: la plantilla `blazor` es la única vía recomendada y el modo se elige con `-int`.
 
 ### Crear solución
 
 ```bash
-# Crear solución (en .NET 10 genera un .slnx, XML legible)
+# Crear solución (desde .NET 10 se genera un .slnx, XML legible)
 dotnet new sln -n TiendaClient
 
 # Añadir proyectos a la solución
@@ -141,6 +141,14 @@ dotnet restore
 ```
 
 > 💡 **Consejo:** en cuanto la solución tenga más de un proyecto, `dotnet run` necesita `--project`; si no, te preguntará cuál quieres arrancar. Y antes de un `git commit`, borra `bin/` y `obj/` con `dotnet clean`.
+
+**Runtime async (.NET 11):** en los proyectos asincrónicos se activa por proyecto en el `.csproj`. No hace falta `EnablePreviewFeatures` en `net11.0`:
+
+```xml
+<PropertyGroup>
+  <Features>$(Features);runtime-async=on</Features>
+</PropertyGroup>
+```
 
 📌 **Ejemplo real:** Al publicar el modo cliente, la carpeta `publish` sale con HTML, CSS, JavaScript y las DLL listas: no hace falta instalar .NET en el servidor, cualquier servidor de ficheros los sirve.
 

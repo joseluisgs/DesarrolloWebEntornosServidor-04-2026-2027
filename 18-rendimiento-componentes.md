@@ -75,7 +75,7 @@ Cuando una pieza necesita frenar sus pintadas, existe el interruptor `ShouldRend
 }
 ```
 
-Y recuerda lo de .NET 10: el framework trae métricas y trazas de Blazor para medir sin inventarse instrumentación propia; medir antes de optimizar no es un eslogan, es la única forma de no tocar lo que iba bien.
+Y recuerda lo de .NET 11: el framework trae métricas y trazas de Blazor para medir sin inventarse instrumentación propia; medir antes de optimizar no es un eslogan, es la única forma de no tocar lo que iba bien.
 
 📌 **Ejemplo real:** Un muro de fotos como el de Instagram: mientras escribes en el buscador, solo la lista de resultados debería repintarse; si al teclear se resienten también la cabecera y el pie, hay una cascada o un estado mal ubicado gritando en medio.
 
@@ -130,6 +130,8 @@ graph TD
 ```
 
 📌 **Ejemplo real:** Google Sheets. Una hoja con un millón de celdas no pinta un millón de celdas: pinta las del área visible y va a por las demás mientras bajas. Es el mismo oficio que aquí montas con una línea.
+
+> 📝 **Nota (.NET 11):** dos novedades para esta misma caja. `Virtualize` acepta `AnchorMode` (`None`, `Start`, `End`, combinables con `|`) para fijar el borde del scroll cuando se añaden elementos mientras miras la lista, así el contenido nuevo no te empuja la vista. Y el componente `CacheView` cachea el resultado renderizado de un subárbol en static SSR (`<CacheView VaryByQuery="categoria" ExpiresAfter="TimeSpan.FromMinutes(5)">`), para que una lista que no cambia no se recompile en cada petición.
 
 > 💡 **Consejo:** la virtualización se aplica a la lista, no a la pantalla: si tu listado lleva encabezados y pies fijos, se virtualiza el cuerpo y lo demás se queda como está.
 
@@ -195,7 +197,7 @@ graph TD
     style F fill:#4CAF50,color:#fff
 ```
 
-Detalles que importan: en .NET 10 los ensamblados del cliente se empaquetan con extensión `.wasm` (así que el `Include` lleva `.wasm`, no `.dll`), solo aplica a aplicaciones WebAssembly, no se difería el motor base de .NET, y si la navegación cambia mientras cargas, el `CancellationToken` del aviso hay que respetarlo tirando de él.
+Detalles que importan: desde .NET 10 los ensamblados del cliente se empaquetan con extensión `.wasm` (así que el `Include` lleva `.wasm`, no `.dll`), solo aplica a aplicaciones WebAssembly, no se difería el motor base de .NET, y si la navegación cambia mientras cargas, el `CancellationToken` del aviso hay que respetarlo tirando de él.
 
 📌 **Ejemplo real:** Una app con un módulo de informes: quien solo navega por el catálogo nunca paga los megas del generador de PDFs; el día que alguien abre un informe, baja su ensamblado y ya está.
 
@@ -309,7 +311,7 @@ graph TD
 
 **Puntos extra:**
 
-- Habilita las métricas y trazas de Blazor de .NET 10 y anota una medida antes y después de tu mejor cambio
+- Habilita las métricas y trazas de Blazor de .NET 11 y anota una medida antes y después de tu mejor cambio
 - Activa `WasmStripILAfterAOT` junto al AOT y compara el peso con el paso 4
 
 ---

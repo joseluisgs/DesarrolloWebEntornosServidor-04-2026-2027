@@ -174,7 +174,7 @@ sequenceDiagram
     end
 ```
 
-La plantilla de .NET 10 ya trae montado el aviso: el componente `ReconnectModal.razor` aparece mientras el marco intenta reconectar y se retira cuando vuelve. Está colgado en la maqueta, sin que tú hagas nada:
+La plantilla de .NET 11 ya trae montado el aviso: el componente `ReconnectModal.razor` aparece mientras el marco intenta reconectar y se retira cuando vuelve. Está colgado en la maqueta, sin que tú hagas nada:
 
 ```razor
 @* App.razor: el aviso de reconexión viene de serie *@
@@ -199,7 +199,9 @@ Lo que no trae de serie es memoria extra: **recargar la página (F5) siempre es 
 
 📌 **Ejemplo real:** WhatsApp Web cuando cambias de wifi. Un momento de aviso de reconexión y, si la caída es corta, el chat sigue donde estaba; si te quedas desconectado mucho rato, al volver la aplicación arranca de cero.
 
-> 📝 **Nota:** .NET 10 añade persistencia del estado del circuito para los casos en los que este debe sobrevivir a un reinicio del servidor. Es un salvavidas para aplicaciones existentes, no una licencia para dejar datos sueltos en memoria.
+> 📝 **Nota:** Desde .NET 10 hay persistencia del estado del circuito para los casos en los que este debe sobrevivir a un reinicio del servidor. Es un salvavidas para aplicaciones existentes, no una licencia para dejar datos sueltos en memoria.
+
+> 📝 **Nota (.NET 11):** el marco pausa los circuitos inactivos y .NET 11 deja engancharte a ese momento con `onCircuitPausing` dentro de `Blazor.start`: recibes un `AbortSignal` y puedes guardar lo que no pasa por binding (un canvas, una conexión WebRTC) antes de que el circuito se pause, o vetar la pausa abortando la señal.
 
 Cuando algo falla en este modo, casi siempre es una de estas cuatro. La tabla es para pegarla en la pared:
 
@@ -282,7 +284,7 @@ graph TD
 
 **Puntos extra:**
 
-- Investiga la persistencia de estado del circuito de .NET 10 y haz que el contador del paso 5 sobreviva a una recarga; anota en el README qué te ha costado y qué implica
+- Investiga la persistencia de estado del circuito y haz que el contador del paso 5 sobreviva a una recarga; anota en el README qué te ha costado y qué implica
 - Abre la aplicación en dos pestañas y comprueba que cada una tiene su contador: dos circuitos, dos sesiones
 
 ---

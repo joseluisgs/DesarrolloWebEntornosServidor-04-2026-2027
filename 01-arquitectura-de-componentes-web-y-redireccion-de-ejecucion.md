@@ -122,7 +122,7 @@ El código de tu interfaz puede vivir en tres casas distintas, y la casa decide 
 
 ![Las cuatro arquitecturas web comparadas: tradicional, de página única, Blazor de cliente y Blazor de servidor](./images/yt-7Z96NTJKzBY-maxresdefault.jpg)
 
-> ⚠️ **Advertencia:** la diapositiva usa la nomenclatura antigua, con "Blazor de cliente" y "Blazor de servidor" como proyectos distintos. En .NET 10 los dos son modos de render de una misma aplicación; esa aclaración es justo el asunto del punto 02.
+> ⚠️ **Advertencia:** la diapositiva usa la nomenclatura antigua, con "Blazor de cliente" y "Blazor de servidor" como proyectos distintos. En .NET 11 los dos son modos de render de una misma aplicación; esa aclaración es justo el asunto del punto 02.
 
 Antes de repartir la lógica entre casas conviene fijar qué significa cada palabra, porque sobre ese vocabulario se apoya todo el punto.
 
@@ -195,7 +195,7 @@ graph TD
 
 📌 **Ejemplo real:** AulaChat, el chat de clase, tiene la misma biblioteca de componentes montada en una aplicación de navegador y en una ventana de Windows: dos casas, un solo código de interfaz.
 
-> 💡 **Consejo:** la casa no la elige el programador por su gusto, la elige la aplicación por sus circunstancias. Y la buena noticia es que en .NET 10 las tres pueden convivir en el mismo proyecto; preparar el terreno para eso es a lo que va el punto 02.
+> 💡 **Consejo:** la casa no la elige el programador por su gusto, la elige la aplicación por sus circunstancias. Y la buena noticia es que en .NET 11 las tres pueden convivir en el mismo proyecto; preparar el terreno para eso es a lo que va el punto 02.
 
 ## 1.3. Redirección de ejecución: quién pinta y quién ejecuta
 
@@ -341,7 +341,7 @@ graph LR
     B --> C["abr 2019<br/>Vista previa oficial<br/>Blazor Server con 3.0"]
     C --> D["may 2020<br/>Blazor WebAssembly 3.2<br/>listo para producción"]
     D --> E["2023<br/>.NET 8: un solo proyecto<br/>con varios modos"]
-    E --> F["Hoy<br/>.NET 10:<br/>la Blazor Web App unificada"]
+    E --> F["Hoy<br/>.NET 11:<br/>la Blazor Web App unificada"]
 
     style A fill:#607D8B,color:#fff
     style B fill:#2196F3,color:#fff
@@ -447,7 +447,7 @@ Los dos recorridos acaban en el mismo sitio: la lógica de la interfaz corriendo
 
 ### 1.9.1. Contexto
 
-**Paso 0:** en papel, dibuja las tres casas del apartado 1.2 con sus flechas de "qué viaja", elige una para tu cliente y anota el motivo en una frase. Para el resto necesitas el SDK de .NET 10 y la guía de comandos del punto 00.
+**Paso 0:** en papel, dibuja las tres casas del apartado 1.2 con sus flechas de "qué viaja", elige una para tu cliente y anota el motivo en una frase. Para el resto necesitas el SDK de .NET 11 y la guía de comandos del punto 00.
 
 ### 1.9.2. Modelo de datos
 

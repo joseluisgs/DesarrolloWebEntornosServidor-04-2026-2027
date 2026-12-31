@@ -69,7 +69,7 @@ Y si vienes de la unidad anterior, esto ya te suena: el `@page` de Razor Pages y
 
 ## 6.2. El enrutador y las rutas con parámetros
 
-Quien contesta a la pregunta de la dirección es el componente `Router`, que vive en `Routes.razor` dentro de la carcasa de la aplicación. Este es, literalmente, el que trae la plantilla de .NET 10:
+Quien contesta a la pregunta de la dirección es el componente `Router`, que vive en `Routes.razor` dentro de la carcasa de la aplicación. Este es, literalmente, el que trae la plantilla de .NET 11:
 
 ```razor
 @* Components/Routes.razor, tal y como lo trae la plantilla *@
@@ -311,7 +311,7 @@ Cuando la dirección no corresponde a nada, hay dos caminos y la plantilla ya tr
 <p>La dirección que has pedido no existe en esta aplicación.</p>
 ```
 
-> 📝 **Nota:** el fragmento `<NotFound>...</NotFound>` del Router ya no sirve en .NET 10: la vía correcta es `NotFoundPage`, que es lo que trae la plantilla. Si arrancas con el modelo de antes y "la 404 no se ve", casi siempre es por eso.
+> 📝 **Nota:** el fragmento `<NotFound>...</NotFound>` del Router ya no sirve desde .NET 10: la vía correcta es `NotFoundPage`, que es lo que trae la plantilla. Si arrancas con el modelo de antes y "la 404 no se ve", casi siempre es por eso.
 
 > ⚠️ **Advertencia:** una query mal escrita no es un 404: la pantalla abre igual y llega con los valores vacíos. Comprueba que tu pantalla sabe qué hacer cuando `Busqueda` es `null`, que es lo que pasa cada vez que alguien entra sin query.
 
@@ -332,7 +332,7 @@ Cuando la dirección no corresponde a nada, hay dos caminos y la plantilla ya tr
 
 ### 6.7.1. Contexto
 
-**Paso 0:** en papel, dibuja el mapa de tu cliente: las pantallas como cajas y las direcciones como flechas entre ellas, incluida una flecha a "404" para lo que no exista. Después necesitas el SDK de .NET 10 y la guía del punto 00.
+**Paso 0:** en papel, dibuja el mapa de tu cliente: las pantallas como cajas y las direcciones como flechas entre ellas, incluida una flecha a "404" para lo que no exista. Después necesitas el SDK de .NET 11 y la guía del punto 00.
 
 ### 6.7.2. Mapa de rutas
 

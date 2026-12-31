@@ -154,7 +154,7 @@ graph TD
 - **Un proyecto, cuatro modos:** Static SSR, Interactive Server, Interactive WebAssembly e Interactive Auto
 - **`@rendermode`:** la etiqueta que decide el modo página a página
 - **Prerender:** el servidor pinta mientras el cliente se levanta; `blazor.web.js` arranca la fiesta
-- **.NET 10:** el script va con huella y la plantilla trae `NotFound.razor` y su `ReconnectModal`
+- **.NET 11:** el script va con huella y la plantilla trae `NotFound.razor` y su `ReconnectModal`
 
 ### Anatomía de un componente
 - **Las tres partes:** plantilla con `@if` y `@foreach`, estado que obliga a repintar y comportamiento con manejadores

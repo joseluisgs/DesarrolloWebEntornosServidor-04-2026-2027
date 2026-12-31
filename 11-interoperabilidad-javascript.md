@@ -112,7 +112,7 @@ sequenceDiagram
 
 📌 **Ejemplo real:** Cualquier web con el botón "Copiar enlace": el navegador expone `navigator.clipboard`, tu componente lo pide con una línea y el usuario ve el "¡copiado!" que tú pintaste con C#.
 
-> 📝 **Nota:** .NET 10 amplía el teléfono: además de llamar funciones, puedes crear objetos de JavaScript (`InvokeConstructorAsync`) y leer o escribir sus propiedades (`GetValueAsync` y `SetValueAsync`) sin montar funciones intermedias para todo.
+> 📝 **Nota:** Desde .NET 10 se amplía el teléfono: además de llamar funciones, puedes crear objetos de JavaScript (`InvokeConstructorAsync`) y leer o escribir sus propiedades (`GetValueAsync` y `SetValueAsync`) sin montar funciones intermedias para todo.
 
 > 🔧 **Truco:** si la llamada devuelve un objeto, declara en C# la interfaz que lo describe y pide `IJSObjectReference` o `InvokeAsync<T>` con ella: el objeto sigue viviendo en JavaScript y tú trabajas con su sombra tipada.
 

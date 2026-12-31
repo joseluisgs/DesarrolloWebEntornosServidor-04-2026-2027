@@ -119,7 +119,9 @@ flowchart TD
 
 > ⚠️ **Advertencia:** la validación del cliente es comodidad, no seguridad. Quien quiera saltársela lo hará (F12, peticiones a mano, como ya viste en la unidad anterior): por eso el apartado siguiente no es opcional.
 
-> 📝 **Nota:** novedad de .NET 10: `builder.Services.AddValidation()` con el atributo `[ValidatableType]` en el modelo añade validación de objetos anidados y colecciones por generadores de código, lista para la compilación AOT. Los atributos que ya conoces siguen siendo la vía normal.
+> 📝 **Nota:** novedad desde .NET 10: `builder.Services.AddValidation()` con el atributo `[ValidatableType]` en el modelo añade validación de objetos anidados y colecciones por generadores de código, lista para la compilación AOT. Los atributos que ya conoces siguen siendo la vía normal.
+
+> 📝 **Nota (.NET 11):** en static SSR la validación en el navegador ya viene de serie. Si el formulario lleva `DataAnnotationsValidator` y el modelo usa atributos `DataAnnotations`, el cliente valida al vuelo, sin ida y vuelta al servidor y sin JavaScript ni paquetes extra; solo las reglas personalizadas necesitan configuración de JS.
 
 ## 10.3. Validación en el servidor, que es la que cuenta
 
@@ -358,7 +360,7 @@ graph LR
 **Puntos extra:**
 
 - Lleva el foco al primer campo con error con `ElementReference.FocusAsync()` y comprueba que el cursor aterriza donde toca
-- Prueba la validación anidada de .NET 10 con `AddValidation()` y `[ValidatableType]` en un modelo con una lista dentro
+- Prueba la validación anidada con `AddValidation()` y `[ValidatableType]` en un modelo con una lista dentro
 
 ---
 

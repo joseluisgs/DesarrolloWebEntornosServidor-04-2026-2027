@@ -85,7 +85,7 @@ Y estos son los tres cambios de fichero que conviene entender de cada uno:
         <OutputType>WinExe</OutputType>
         <!-- Versión de Windows: el motor de composición de WebView2
              exige el ensamblado del SDK de Windows -->
-        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
         <UseWPF>true</UseWPF>
     </PropertyGroup>
 </Project>
@@ -252,7 +252,7 @@ sequenceDiagram
 ## 15.6. Buenas prácticas
 
 - **SDK Razor en el huésped**: sin él, no hay ficheros estáticos y la ventana sale en blanco
-- **TFM con versión de Windows**: `net10.0-windows10.0.19041.0` y no un `net10.0-windows` plano
+- **TFM con versión de Windows**: `net11.0-windows10.0.19041.0` y no un `net11.0-windows` plano
 - **El proveedor, antes que la ventana**: sin `StartupUri`; los servicios primero
 - **`AddWpfBlazorWebView()` siempre**: el control no se monta sin su registro
 - **Cada casa lee su configuración**: en el escritorio, al lado del `.exe`
