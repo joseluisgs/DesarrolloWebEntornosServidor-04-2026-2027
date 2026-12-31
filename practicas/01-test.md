@@ -90,7 +90,7 @@
     C) Con la etiqueta `@rendermode` en la página o en el uso de un componente
     D) En `_Imports.razor`, con `@mode`
 
-14. ¿Qué elemento del Router ya NO sirve en .NET 10 para la página de no encontrado?
+14. ¿Qué elemento del Router ya NO sirve en .NET 11 para la página de no encontrado?
     A) `NotFoundPage`
     B) El render fragment `<NotFound>...</NotFound>`
     C) `NavigationManager.NotFound()`
@@ -493,10 +493,10 @@
     D) `Microsoft.NET.Sdk.BlazorWebAssembly`
 
 76. ¿Qué `TargetFramework` necesita el proyecto de escritorio con BlazorWebView?
-    A) `net10.0`
-    B) `net10.0-windows`
-    C) `net10.0-windows10.0.19041.0`
-    D) `net10.0-browser`
+    A) `net11.0`
+    B) `net11.0-windows`
+    C) `net11.0-windows10.0.19041.0`
+    D) `net11.0-browser`
 
 77. ¿Qué script arranca Blazor en el `index.html` del huésped de escritorio?
     A) `blazor.web.js`

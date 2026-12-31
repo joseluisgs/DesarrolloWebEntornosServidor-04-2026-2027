@@ -116,14 +116,14 @@ Un Funko tiene, como mínimo, estas propiedades: `Id`, `Nombre`, `Categoria`, `A
 
 | Tecnología | Para qué | Paquete NuGet |
 |------------|----------|---------------|
-| **.NET 10 + Blazor** | El cliente y su modelo unificado de modos | - |
+| **.NET 11 + Blazor** | El cliente y su modelo unificado de modos | - |
 | **ASP.NET Core Identity** | Usuarios, accesos y roles de administración | Incluido con `-au Individual` |
 | **Repositorio en memoria** | Persistencia de laboratorio dentro del cliente | - |
 | **System.Reactive** | La store central y sus observables | `System.Reactive` |
 | **bUnit + NUnit + FluentAssertions + Moq** | Pruebas de componentes y stores | `bunit`, `NUnit`, `FluentAssertions`, `Moq` |
 | **LibMan** | Librerías del cliente (mapa, si lo montas) | Herramienta: `Microsoft.Web.LibraryManager.Cli` |
 | **WebView WPF** | El huésped de escritorio | `Microsoft.AspNetCore.Components.WebView.Wpf` |
-| **C# 14** | Primary constructors, colecciones, patrones | - |
+| **C# 15** | Union types, primary constructors, colecciones, patrones | - |
 
 ---
 
