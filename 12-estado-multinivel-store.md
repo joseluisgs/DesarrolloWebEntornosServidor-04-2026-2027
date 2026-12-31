@@ -324,7 +324,17 @@ public async Task<SesionGuardada?> CargarAsync()
 
 > ⚠️ **Advertencia:** nada sensible en el `localStorage`: lo puede leer cualquier script de la página. El token de una sesión es materia del punto 16; aquí solo guardamos preferencias y recordatorios.
 
-> 📝 **Nota (.NET 11):** si el estado vive en el servidor, el marco lo trae al componente por ti en static SSR: `[SupplyParameterFromSession]` lee valores de la sesión HTTP (cookies) como parámetro de componente, y `[SupplyParameterFromTempData]` los de datos temporales (mensajes flash, POST-Redirect-GET). La sesión no se borra al leerla; los temporales son de una sola vez.
+Y si el estado vive en **el servidor**, hay una vía más corta que montar una store: desde .NET 11 el marco trae los valores de la sesión HTTP y de los datos temporales hasta el propio componente. Un parámetro con `[SupplyParameterFromSession]` se rellena con el valor de la sesión (cookies) durante el render en servidor, y uno con `[SupplyParameterFromTempData]` con los datos temporales: el mensaje flash de un POST-Redirect-GET o el aviso de una operación que acaba de terminar. La sesión no se borra al leerla; los temporales son de una sola vez, justo lo que pide un aviso que solo debe verse una vez.
+
+```csharp
+[SupplyParameterFromSession]
+public string? Nick { get; set; }
+
+[SupplyParameterFromTempData(Name = "flash_message")]
+public string? Aviso { get; set; }
+```
+
+Solo se llenan en static SSR: en modo interactivo el valor no llega y el parámetro se queda en su defecto. La pregunta de siempre sigue en pie y con la misma respuesta: si el dato se pierde y pierdes dinero o datos, va a la base de datos; si solo pierdes una comodidad, sirve esto o el `localStorage` de más arriba.
 
 ## 12.7. Servicio inyectado, estado en cascada o store
 

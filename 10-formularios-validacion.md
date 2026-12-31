@@ -121,7 +121,19 @@ flowchart TD
 
 > 📝 **Nota:** novedad desde .NET 10: `builder.Services.AddValidation()` con el atributo `[ValidatableType]` en el modelo añade validación de objetos anidados y colecciones por generadores de código, lista para la compilación AOT. Los atributos que ya conoces siguen siendo la vía normal.
 
-> 📝 **Nota (.NET 11):** en static SSR la validación en el navegador ya viene de serie. Si el formulario lleva `DataAnnotationsValidator` y el modelo usa atributos `DataAnnotations`, el cliente valida al vuelo, sin ida y vuelta al servidor y sin JavaScript ni paquetes extra; solo las reglas personalizadas necesitan configuración de JS.
+Y en .NET 11 se añade una tercera casa que ya no pide permiso: la validación en el navegador **sin modo interactivo**. En static SSR, si el formulario lleva `DataAnnotationsValidator` y el modelo usa los atributos `DataAnnotations` de siempre, el marco convierte esos atributos en comprobaciones que ejecuta el propio navegador. El aviso sale al vuelo, sin ida y vuelta al servidor, sin JavaScript escrito a mano y sin instalar ningún paquete: el formulario sigue siendo puro servidor, pero el primer aviso lo pinta el cliente.
+
+```razor
+@* Static SSR: sin @rendermode, y la validación ya salta en el navegador *@
+<EditForm Model="modelo" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <InputText @bind-Value="modelo.Nombre" />
+    <ValidationMessage For="@(() => modelo.Nombre)" />
+    <button type="submit">Guardar</button>
+</EditForm>
+```
+
+Las tres condiciones se cumplen a la vez para que esto funcione: el componente del formulario está en static SSR (sin `@rendermode`), el formulario incluye `DataAnnotationsValidator` y el modelo usa atributos `DataAnnotations`. Lo único que no viene de serie son las reglas personalizadas: esas sí necesitan su configuración de JavaScript para que el navegador sepa comprobarlas. Y sigue valiendo la advertencia de arriba: esto es comodidad, no seguridad; la validación del servidor del apartado siguiente es la que corta de verdad.
 
 ## 10.3. Validación en el servidor, que es la que cuenta
 

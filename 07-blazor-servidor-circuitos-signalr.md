@@ -201,7 +201,25 @@ Lo que no trae de serie es memoria extra: **recargar la página (F5) siempre es 
 
 > 📝 **Nota:** Desde .NET 10 hay persistencia del estado del circuito para los casos en los que este debe sobrevivir a un reinicio del servidor. Es un salvavidas para aplicaciones existentes, no una licencia para dejar datos sueltos en memoria.
 
-> 📝 **Nota (.NET 11):** el marco pausa los circuitos inactivos y .NET 11 deja engancharte a ese momento con `onCircuitPausing` dentro de `Blazor.start`: recibes un `AbortSignal` y puedes guardar lo que no pasa por binding (un canvas, una conexión WebRTC) antes de que el circuito se pause, o vetar la pausa abortando la señal.
+El circuito también sabe esperar. Cuando nadie toca nada, el marco puede **pausar** el circuito para no seguir gastando recursos, y .NET 11 deja colgarte de ese momento con el manejador `onCircuitPausing` dentro de `Blazor.start`: recibe un `AbortSignal` y te da la ocasión de guardar lo que no vive por binding (un canvas, una conexión WebRTC, lo que sea) antes de que la pausa se consume. Si abortas la señal, la pausa se cancela y el circuito sigue vivo. Como exige arrancar Blazor con tu propio `Blazor.start`, el script de la carcasa pasa a llevar `autostart="false"`:
+
+```html
+<script src="_framework/blazor.web.js" autostart="false"></script>
+<script>
+  Blazor.start({
+    circuit: {
+      circuitHandlers: [{
+        onCircuitPausing: async (signal) => {
+          const canvas = document.getElementById("drawing-canvas");
+          if (canvas) localStorage.setItem("canvasData", canvas.toDataURL());
+        }
+      }]
+    }
+  });
+</script>
+```
+
+Lo que guarda aquí JavaScript no es un sustituto de la base de datos: es el trozo de estado que, sin este aviso, se perdería con la pausa.
 
 Cuando algo falla en este modo, casi siempre es una de estas cuatro. La tabla es para pegarla en la pared:
 

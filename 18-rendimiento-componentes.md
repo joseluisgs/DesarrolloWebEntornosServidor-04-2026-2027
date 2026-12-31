@@ -131,7 +131,17 @@ graph TD
 
 📌 **Ejemplo real:** Google Sheets. Una hoja con un millón de celdas no pinta un millón de celdas: pinta las del área visible y va a por las demás mientras bajas. Es el mismo oficio que aquí montas con una línea.
 
-> 📝 **Nota (.NET 11):** dos novedades para esta misma caja. `Virtualize` acepta `AnchorMode` (`None`, `Start`, `End`, combinables con `|`) para fijar el borde del scroll cuando se añaden elementos mientras miras la lista, así el contenido nuevo no te empuja la vista. Y el componente `CacheView` cachea el resultado renderizado de un subárbol en static SSR (`<CacheView VaryByQuery="categoria" ExpiresAfter="TimeSpan.FromMinutes(5)">`), para que una lista que no cambia no se recompile en cada petición.
+El `Virtualize` tiene, desde .NET 11, un matiz para cuando la lista cambia mientras la miras: el parámetro `AnchorMode` decide qué borde se queda fijo. Con `AnchorMode="Start"` se ancla el borde superior (las filas nuevas aparecen por abajo, sin empujar lo que estabas leyendo); con `End` se ancla el inferior, y los dos se pueden combinar con `|`. Es el mismo gesto de las notificaciones de un chat: el mensaje nuevo entra por el lado que corresponde y no te roba el lugar que ocupabas.
+
+Y si la lista la pinta el servidor y casi nunca cambia, no hace falta recompilarla en cada petición: el componente `CacheView` guarda el resultado ya renderizado de un subárbol en static SSR. `VaryByQuery` dice por qué parámetro se separan las versiones de la caché y `ExpiresAfter` cuánto vive cada una:
+
+```razor
+<CacheView VaryByQuery="categoria" ExpiresAfter="TimeSpan.FromMinutes(5)">
+    <ListaProductos Categoria="@Categoria" />
+</CacheView>
+```
+
+Durante cinco minutos, la misma categoría se sirve de la caché en lugar de rehacerse en el servidor; cuando la respuesta no es la que quieres (una actualización inmediata, por ejemplo), `Enabled="false"` apaga la caché para ese render.
 
 > 💡 **Consejo:** la virtualización se aplica a la lista, no a la pantalla: si tu listado lleva encabezados y pies fijos, se virtualiza el cuerpo y lo demás se queda como está.
 

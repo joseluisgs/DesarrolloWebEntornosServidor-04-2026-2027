@@ -195,9 +195,9 @@ app.MapRazorComponents<App>()
 app.Run();
 ```
 
-El HTML sale del componente `App.razor`, que es la carcasa de la aplicación: dentro van la maqueta, las páginas y el script que arranca Blazor.
+De esas líneas, `app.UseAntiforgery()` merece detenerse un momento: es la que hace que cada formulario del servidor salga con su token y que el endpoint compruebe el que vuelve en el POST. Desde .NET 11 no es prescindible: el endpoint de componentes ya no valida ni genera tokens por su cuenta, confía en el veredicto que registra el middleware. Si quitas esa línea, tus formularios SSR dejan de emitir tokens y sus envíos no se validan contra ellos; la protección automática de CSRF que la aplicación trae por defecto es una red distinta, montada para otro tipo de ataque, no un sustituto de los tokens.
 
-> ⚠️ **Advertencia (.NET 11):** no quites `app.UseAntiforgery()`. Desde .NET 11 el endpoint de componentes ya no valida ni genera tokens por sí solo: confía en el veredicto que registra el middleware. Sin esa línea, los formularios SSR no emiten tokens y sus POST no se validan contra ellos; el middleware automático de CSRF que la aplicación trae por defecto es una protección distinta, no un sustituto de los tokens.
+El HTML sale del componente `App.razor`, que es la carcasa de la aplicación: dentro van la maqueta, las páginas y el script que arranca Blazor. Cada pieza del extracto tiene su oficio: `HeadOutlet` pinta las cabeceras que cada página declare, `Routes` resuelve la dirección, `ReconnectModal` avisa cuando se cae el circuito y `ResourcePreloader` le dice al navegador qué recursos bajarse en paralelo mientras llega el resto.
 
 ```razor
 @* Components/App.razor, extracto de la carcasa *@
@@ -217,6 +217,8 @@ El HTML sale del componente `App.razor`, que es la carcasa de la aplicación: de
 </body>
 </html>
 ```
+
+Ese `<ResourcePreloader />` merece una precisión en .NET 11: su oficio es avisar al navegador de qué descargar en paralelo mientras llega el resto de la página, pero desde .NET 11 solo emite esos avisos cuando la respuesta no viene de una navegación mejorada (la que verás en el punto 06, que cambia de pantalla sin recargar la página entera). Las páginas que alcanzas por esa vía no reciben la precarga implícita, así que no cuentes con que el CSS de la siguiente pantalla baje solo: si te importa el orden en que llegan las cosas, míralo en **F12** → **Network**.
 
 Entre medias está el prerender: antes de que el cliente se levante, el servidor pinta la página con su contenido real. La página llega visible desde el primer momento y después, cuando entra el script, se vuelve interactiva. Es el orden que verás una y otra vez.
 
@@ -243,8 +245,6 @@ En .NET 10 llegaron dos novedades que conviene conocer desde ya. La primera: el 
 > 🔧 **Truco:** si una pantalla llega sin que nada responda, abre **F12** y comprueba que el HTML trae el script de Blazor al final del `<body>`; si no está, el componente nunca se levantó.
 
 > 📝 **Nota:** la plantilla ya sale en C# 15 y `net11.0`, con su página `NotFound.razor`, su `ReconnectModal` de reconexión y su `<ResourcePreloader />` de fábrica. Nada de eso hay que montarlo a mano.
-
-> ⚠️ **Advertencia (.NET 11):** el `ResourcePreloader` ya no precarga en navegación mejorada. Desde .NET 11 solo emite los elementos de precarga cuando la respuesta no es una navegación mejorada, así que las páginas alcanzadas por enhanced navigation no reciben esa precarga implícita. Si contabas con ella para bajar el CSS de la siguiente pantalla, comprueba en **F12** → **Network** qué se baja de verdad.
 
 📌 **Ejemplo real:** Pinterest. La rejilla de imágenes se ve enseguida porque el servidor la pinta al primer envío, y a los pocos segundos ya reacciona a tus clics: los dos tiempos del prerender conviviendo en la misma pantalla.
 
